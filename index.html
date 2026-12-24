@@ -2138,6 +2138,11 @@
           <input type="text" id="inputProdModal" class="form-input" placeholder="Contoh: 17850 atau 585000/440" required>
           <div class="form-hint" id="modalPreviewHint">Bisa tulis angka biasa atau pembagian seperti <strong>585000/440</strong>.</div>
         </div>
+        <div class="form-group">
+          <label class="form-label" for="selectProdStock">Ambil Stok Dari</label>
+          <select id="selectProdStock" class="form-input"></select>
+          <div class="form-hint">Contoh: produk <strong>Aqua TK</strong> atau <strong>Aqua Bu Deni</strong> bisa diarahkan ke stok <strong>Aqua</strong>.</div>
+        </div>
         <div class="modal-actions">
           <button type="button" class="btn-cancel" data-close="modalProduct">Batal</button>
           <button type="submit" class="btn-save">Simpan Harga</button>
@@ -2410,6 +2415,41 @@
       const y = dt.getFullYear();
       const m = String(dt.getMonth() + 1).padStart(2, '0');
       return `${y}-${m}`;
+    }
+
+    function findLinkedStockItem(product) {
+      const items = state.stockItems || [];
+      if (!product || items.length === 0) return null;
+      if (product.stockItemId === '__none__') return null;
+      if (product.stockItemId) {
+        const byId = items.find(s => s.id === product.stockItemId);
+        if (byId) return byId;
+      }
+      const pName = String(product.nama || '').trim().toLowerCase();
+      if (!pName) return null;
+      const exact = items.find(s => s.nama.trim().toLowerCase() === pName);
+      if (exact) return exact;
+      // Cocokkan nama dasar terpanjang (mis. "Aqua TK" / "Aqua Bu Deni" -> "Aqua")
+      const matches = items
+        .filter(s => {
+          const sName = s.nama.trim().toLowerCase();
+          return sName && pName.includes(sName);
+        })
+        .sort((a, b) => b.nama.trim().length - a.nama.trim().length);
+      return matches[0] || null;
+    }
+
+    function populateProdStockSelect(selectedVal) {
+      const sel = document.getElementById('selectProdStock');
+      if (!sel) return;
+      const items = state.stockItems || [];
+      let opts = `<option value="">Otomatis (cocokkan nama)</option>`;
+      items.forEach(s => {
+        opts += `<option value="${escapeHtml(s.id)}">Stok: ${escapeHtml(s.nama)} (sisa ${Number(s.qty) || 0})</option>`;
+      });
+      opts += `<option value="__none__">Tidak kurangi stok</option>`;
+      sel.innerHTML = opts;
+      sel.value = selectedVal || '';
     }
 
     function createDefaultStockItems() {
@@ -2741,9 +2781,14 @@
       listEl.innerHTML = calc.rincian.map(item => {
         const hasQty = item.terjual > 0;
         const icon = getProductIcon(item.nama);
-        const stItem = (state.stockItems || []).find(s => s.nama.trim().toLowerCase() === item.nama.trim().toLowerCase());
+        const stItem = findLinkedStockItem(item);
+        const stockLabel = stItem
+          ? (stItem.nama.trim().toLowerCase() === item.nama.trim().toLowerCase()
+              ? `Stok: ${Number(stItem.qty) || 0}`
+              : `Stok ${stItem.nama}: ${Number(stItem.qty) || 0}`)
+          : '';
         const stockHtml = stItem
-          ? `<span class="stock-pill ${(Number(stItem.qty) || 0) <= 0 ? 'empty' : ''}">Stok: ${Number(stItem.qty) || 0}</span>`
+          ? `<span class="stock-pill ${(Number(stItem.qty) || 0) <= 0 ? 'empty' : ''}">${escapeHtml(stockLabel)}</span>`
           : '';
         return `<article class="product-card ${hasQty ? 'has-qty' : ''}" data-product-id="${escapeHtml(item.id)}">
           <div class="product-top">
@@ -3313,6 +3358,7 @@
           harga: p.harga,
           modalExpr: p.modalExpr || String(Math.round(p.modal)),
           modal: p.modal,
+          stockItemId: p.stockItemId || '',
           terjual: 0
         }));
         state.customers.push({
@@ -3360,6 +3406,7 @@
         document.getElementById('inputProdName').value = item.nama;
         document.getElementById('inputProdHarga').value = Math.round(item.harga);
         document.getElementById('inputProdModal').value = item.modalExpr || String(Math.round(item.modal));
+        populateProdStockSelect(item.stockItemId || '');
         document.getElementById('btnDeleteProduct').style.display = 'block';
         updateModalPreview();
         openModal('modalProduct');
@@ -3393,6 +3440,7 @@
       document.getElementById('inputProdName').value = '';
       document.getElementById('inputProdHarga').value = '';
       document.getElementById('inputProdModal').value = '';
+      populateProdStockSelect('');
       document.getElementById('btnDeleteProduct').style.display = 'none';
       document.getElementById('modalPreviewHint').innerHTML = 'Bisa tulis angka biasa atau pembagian seperti <strong>585000/440</strong>.';
       openModal('modalProduct');
@@ -3424,6 +3472,7 @@
       if (!nama) { showToast('Nama produk wajib diisi'); return; }
       if (!Number.isFinite(modalVal)) { showToast('Periksa kembali angka modal'); return; }
 
+      const stockItemId = document.getElementById('selectProdStock').value || '';
       const customer = getActiveCustomer();
       if (editingProductId) {
         const item = customer.produk.find(p => p.id === editingProductId);
@@ -3432,10 +3481,11 @@
           item.harga = harga;
           item.modalExpr = modalExpr;
           item.modal = modalVal;
+          item.stockItemId = stockItemId;
         }
         showToast(`Harga "${nama}" diperbarui`);
       } else {
-        customer.produk.push({ id: 'p-' + Date.now(), nama, harga, modalExpr, modal: modalVal, terjual: 0 });
+        customer.produk.push({ id: 'p-' + Date.now(), nama, harga, modalExpr, modal: modalVal, stockItemId, terjual: 0 });
         showToast(`Produk "${nama}" ditambahkan`);
       }
 
@@ -3531,14 +3581,18 @@
         }))
       });
 
-      // Otomatis catat sebagai Barang Keluar di stok
+      // Otomatis catat sebagai Barang Keluar di stok (ikut link "Ambil Stok Dari" / cocokkan nama dasar)
       calc.rincian.filter(i => i.terjual > 0).forEach((soldItem, idx) => {
-        let stItem = state.stockItems.find(s => s.nama.trim().toLowerCase() === soldItem.nama.trim().toLowerCase());
+        if (soldItem.stockItemId === '__none__') return;
+        let stItem = findLinkedStockItem(soldItem);
         if (!stItem) {
           stItem = { id: 'st-' + Date.now() + '-' + idx, nama: soldItem.nama, qty: 0 };
           state.stockItems.push(stItem);
         }
         stItem.qty = (Number(stItem.qty) || 0) - soldItem.terjual;
+        const labelProduk = stItem.nama.trim().toLowerCase() === soldItem.nama.trim().toLowerCase()
+          ? `Terjual ke ${customer.nama}`
+          : `Terjual ke ${customer.nama} (${soldItem.nama})`;
         state.stockHistory.push({
           id: 'sm-' + Date.now() + '-' + idx,
           itemId: stItem.id,
@@ -3548,7 +3602,7 @@
           date: dateVal,
           time: timeNow,
           createdAt: Date.now() + idx,
-          note: `Terjual ke ${customer.nama}`
+          note: labelProduk
         });
       });
 
