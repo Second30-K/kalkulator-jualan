@@ -28,12 +28,14 @@
       --green-border: #86efac;
       --red: #b91c1c;
       --red-soft: #fee2e2;
+      --red-border: #fca5a5;
       --amber: #b45309;
       --amber-soft: #fef3c7;
       --radius: 16px;
       --radius-sm: 12px;
       --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
       --shadow-lg: 0 8px 24px rgba(15, 23, 42, 0.14);
+      --nav-height: 70px;
     }
 
     * {
@@ -48,10 +50,10 @@
       color: var(--text);
       font-size: 16px;
       line-height: 1.45;
-      padding-bottom: 112px;
+      padding-bottom: 148px;
     }
 
-    button, input {
+    button, input, select, textarea {
       font-family: inherit;
       font-size: inherit;
     }
@@ -60,6 +62,15 @@
       max-width: 640px;
       margin: 0 auto;
       padding: 12px 14px 24px;
+    }
+
+    /* Views */
+    .view-panel {
+      display: none;
+    }
+
+    .view-panel.active {
+      display: block;
     }
 
     /* Header */
@@ -92,9 +103,6 @@
       margin: 2px 0 0;
       font-size: 0.9rem;
       opacity: 0.92;
-      display: flex;
-      align-items: center;
-      gap: 6px;
     }
 
     .badge-offline {
@@ -125,16 +133,21 @@
       color: var(--text);
     }
 
-    /* Customer bar */
-    .customer-card {
+    /* Card base */
+    .card {
       background: var(--surface);
       border-radius: var(--radius);
-      padding: 12px;
+      padding: 14px;
       border: 1px solid var(--border-light);
       box-shadow: var(--shadow);
+      margin-top: 12px;
+    }
+
+    .card:first-child {
       margin-top: 10px;
     }
 
+    /* Customer bar */
     .customer-scroll {
       display: flex;
       flex-wrap: nowrap;
@@ -225,7 +238,7 @@
     }
 
     .btn-outline.danger {
-      border-color: #fca5a5;
+      border-color: var(--red-border);
       color: var(--red);
       background: #fff5f5;
     }
@@ -514,16 +527,27 @@
       font-size: 1.45rem;
     }
 
-    /* Payment / Kembalian card */
-    .payment-card {
-      background: var(--surface);
-      border-radius: var(--radius);
-      padding: 16px;
-      border: 1px solid var(--border-light);
-      box-shadow: var(--shadow);
-      margin-top: 14px;
+    .summary-row.highlight-loss {
+      background: var(--red-soft);
+      border: 1.5px solid var(--red-border);
+      margin: 8px -8px 0;
+      padding: 14px 12px;
+      border-radius: 12px;
+      border-bottom: none;
     }
 
+    .summary-row.highlight-loss .summary-label {
+      color: #7f1d1d;
+      font-weight: 800;
+      font-size: 1.1rem;
+    }
+
+    .summary-row.highlight-loss .summary-value {
+      color: var(--red);
+      font-size: 1.45rem;
+    }
+
+    /* Payment / Toggle */
     .mode-toggle {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -536,13 +560,13 @@
     }
 
     .mode-btn {
-      min-height: 44px;
+      min-height: 46px;
       border: none;
       border-radius: 9px;
       background: transparent;
       color: var(--text-muted);
       font-weight: 700;
-      font-size: 0.92rem;
+      font-size: 0.96rem;
       cursor: pointer;
     }
 
@@ -628,7 +652,7 @@
     .change-box.less {
       background: var(--red-soft);
       color: var(--red);
-      border: 1.5px solid #fca5a5;
+      border: 1.5px solid var(--red-border);
     }
 
     .change-box.neutral {
@@ -642,19 +666,42 @@
     }
 
     /* Main actions */
+    .btn-save-tx {
+      width: 100%;
+      min-height: 58px;
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: none;
+      background: var(--green);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .btn-save-tx:active {
+      background: #166534;
+    }
+
     .action-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-top: 14px;
+      margin-top: 10px;
     }
 
     .btn-primary-big, .btn-secondary-big {
-      min-height: 54px;
+      min-height: 52px;
       padding: 10px 12px;
       border-radius: 14px;
       font-weight: 800;
-      font-size: 1rem;
+      font-size: 0.98rem;
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -675,68 +722,373 @@
     .btn-secondary-big {
       background: var(--red-soft);
       color: var(--red);
-      border: 1.5px solid #fca5a5;
+      border: 1.5px solid var(--red-border);
     }
 
-    /* Sticky bottom bar */
-    .sticky-bar {
+    /* Stat grid (Pengeluaran / Laporan) */
+    .stat-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 14px 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-box.red {
+      background: #fff5f5;
+      border-color: var(--red-border);
+    }
+
+    .stat-box.green {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+    }
+
+    .stat-box-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .stat-box-val {
+      font-size: 1.22rem;
+      font-weight: 900;
+      color: var(--text);
+      margin-top: 4px;
+      word-break: break-word;
+    }
+
+    .stat-box.red .stat-box-val {
+      color: var(--red);
+    }
+
+    .stat-box.green .stat-box-val {
+      color: var(--green);
+    }
+
+    /* Forms */
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.98rem;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .form-hint {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .form-input {
+      width: 100%;
+      height: 52px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      padding: 0 12px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text);
+      background: #ffffff;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.2);
+    }
+
+    /* Date / Month picker bar */
+    .picker-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius);
+      padding: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .picker-nav-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 1.2rem;
+      font-weight: 900;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .picker-nav-btn:active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .picker-label-wrap {
+      flex: 1;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .picker-label {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .picker-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Filter chips */
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      margin: 12px 0 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-chip {
+      min-height: 42px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .filter-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    /* History item cards */
+    .record-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .record-card {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border-light);
+      box-shadow: var(--shadow);
+    }
+
+    .record-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .record-title {
+      font-size: 1.06rem;
+      font-weight: 800;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .record-meta {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .record-amount {
+      font-size: 1.12rem;
+      font-weight: 900;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .record-amount.green {
+      color: var(--green);
+    }
+
+    .record-amount.red {
+      color: var(--red);
+    }
+
+    .record-bottom {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .empty-state {
+      background: var(--surface);
+      border: 1.5px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 22px 16px;
+      text-align: center;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Quick Kasir floating bar above bottom nav */
+    .kasir-mini-bar {
       position: fixed;
       left: 0;
       right: 0;
-      bottom: 0;
-      background: rgba(255, 255, 255, 0.96);
-      border-top: 2px solid var(--border-light);
-      box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.1);
-      padding: 10px 14px;
-      z-index: 40;
+      bottom: var(--nav-height);
+      background: rgba(255, 255, 255, 0.97);
+      border-top: 1.5px solid var(--border-light);
+      box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.08);
+      padding: 8px 14px;
+      z-index: 45;
+      display: none;
     }
 
-    .sticky-inner {
+    .kasir-mini-bar.visible {
+      display: block;
+    }
+
+    .kasir-mini-inner {
       max-width: 640px;
       margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
 
     .sticky-totals {
       display: flex;
       flex-direction: column;
-      gap: 1px;
+      line-height: 1.15;
     }
 
     .sticky-label {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
       color: var(--text-muted);
     }
 
     .sticky-main {
-      font-size: 1.25rem;
+      font-size: 1.18rem;
       font-weight: 900;
       color: var(--primary);
-      line-height: 1.15;
     }
 
     .sticky-profit {
-      font-size: 0.88rem;
+      font-size: 0.84rem;
       font-weight: 800;
       color: var(--green);
     }
 
-    .btn-sticky-detail {
-      min-height: 48px;
-      padding: 8px 16px;
+    .btn-sticky-save {
+      min-height: 44px;
+      padding: 8px 14px;
       border-radius: 12px;
       border: none;
-      background: var(--primary);
+      background: var(--green);
       color: #ffffff;
       font-weight: 800;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
+    }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: var(--nav-height);
+      background: #ffffff;
+      border-top: 2px solid var(--border-light);
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+      z-index: 50;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .bottom-nav-inner {
+      max-width: 640px;
+      height: 100%;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 6px 4px;
+      position: relative;
+      transition: color 0.15s, background 0.15s;
+    }
+
+    .nav-item:active {
+      background: var(--surface-soft);
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+      background: #f0f9ff;
+    }
+
+    .nav-item.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 18%;
+      right: 18%;
+      height: 4px;
+      background: var(--primary);
+      border-bottom-left-radius: 4px;
+      border-bottom-right-radius: 4px;
+    }
+
+    .nav-icon {
+      font-size: 1.45rem;
+      line-height: 1;
+    }
+
+    .nav-label {
+      font-size: 0.86rem;
+      font-weight: 800;
     }
 
     /* Modal */
@@ -792,42 +1144,6 @@
       cursor: pointer;
     }
 
-    .form-group {
-      margin-bottom: 14px;
-    }
-
-    .form-label {
-      display: block;
-      font-weight: 700;
-      font-size: 0.98rem;
-      margin-bottom: 6px;
-      color: var(--text);
-    }
-
-    .form-hint {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin-top: 4px;
-    }
-
-    .form-input {
-      width: 100%;
-      height: 52px;
-      border-radius: 12px;
-      border: 2px solid var(--border);
-      padding: 0 12px;
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: var(--text);
-      background: #ffffff;
-    }
-
-    .form-input:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.2);
-    }
-
     .modal-actions {
       display: flex;
       gap: 10px;
@@ -860,14 +1176,14 @@
       min-height: 46px;
       margin-top: 10px;
       border-radius: 12px;
-      border: 1.5px solid #fca5a5;
+      border: 1.5px solid var(--red-border);
       background: #fff5f5;
       color: var(--red);
       font-weight: 700;
       cursor: pointer;
     }
 
-    /* Table inside modal */
+    /* Table */
     .table-wrap {
       overflow-x: auto;
       border: 1px solid var(--border-light);
@@ -878,7 +1194,7 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 520px;
+      min-width: 460px;
       font-size: 0.92rem;
     }
 
@@ -931,7 +1247,7 @@
     .toast {
       position: fixed;
       left: 50%;
-      bottom: 88px;
+      bottom: calc(var(--nav-height) + 64px);
       transform: translateX(-50%) translateY(20px);
       background: #0f172a;
       color: #ffffff;
@@ -968,6 +1284,9 @@
       .action-grid {
         grid-template-columns: 1fr;
       }
+      .stat-pair {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
@@ -975,104 +1294,302 @@
   <header class="header">
     <div class="header-inner">
       <div>
-        <h1 class="app-title">Hitung Penjualan</h1>
-        <p class="app-subtitle">Air Galon &amp; LPG • Tersimpan di HP</p>
+        <h1 class="app-title" id="headerTitle">Hitung Penjualan</h1>
+        <p class="app-subtitle" id="headerSubtitle">Air Galon &amp; LPG • Tersimpan di HP</p>
       </div>
       <span class="badge-offline">Offline</span>
     </div>
   </header>
 
   <main class="container">
-    <!-- Daftar Pelanggan -->
-    <section class="customer-card" aria-label="Daftar Pelanggan">
-      <div class="section-header" style="margin-top:0;">
-        <h2 class="section-title">Pilih Pelanggan</h2>
-      </div>
-      <div id="customerList" class="customer-scroll"></div>
-
-      <div class="active-customer-bar">
-        <div class="active-customer-name">
-          Aktif: <strong id="activeCustomerLabel">Mas Yudi</strong>
+    <!-- ==================== VIEW 1: KASIR & PELANGGAN ==================== -->
+    <div id="viewKasir" class="view-panel active">
+      <section class="card" aria-label="Daftar Pelanggan">
+        <div class="section-header" style="margin-top:0;">
+          <h2 class="section-title">Pilih Pelanggan</h2>
         </div>
-        <div class="small-actions">
-          <button type="button" id="btnRenameCustomer" class="btn-outline">Ubah Nama</button>
-          <button type="button" id="btnDeleteCustomer" class="btn-outline danger">Hapus</button>
-        </div>
-      </div>
-    </section>
+        <div id="customerList" class="customer-scroll"></div>
 
-    <!-- Daftar Produk -->
-    <div class="section-header">
-      <h2 class="section-title">Daftar Produk</h2>
-      <span style="font-size:0.88rem;color:var(--text-muted);font-weight:600;" id="totalItemsLabel">0 terjual</span>
+        <div class="active-customer-bar">
+          <div class="active-customer-name">
+            Aktif: <strong id="activeCustomerLabel">Mas Yudi</strong>
+          </div>
+          <div class="small-actions">
+            <button type="button" id="btnRenameCustomer" class="btn-outline">Ubah Nama</button>
+            <button type="button" id="btnDeleteCustomer" class="btn-outline danger">Hapus</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-header">
+        <h2 class="section-title">Daftar Produk</h2>
+        <span style="font-size:0.88rem;color:var(--text-muted);font-weight:600;" id="totalItemsLabel">0 terjual</span>
+      </div>
+      <section id="productList" class="product-list" aria-label="Daftar Produk"></section>
+
+      <button type="button" id="btnOpenAddProduct" class="btn-add-product">+ Tambah Produk Baru</button>
+
+      <section class="summary-card" aria-label="Ringkasan Total">
+        <h2 class="section-title" style="margin-bottom:8px;">Ringkasan Hitungan</h2>
+        <div class="summary-row">
+          <span class="summary-label">Pendapatan Kotor (Total)</span>
+          <span class="summary-value" id="sumGrandTotal">Rp 0</span>
+        </div>
+        <div class="summary-row highlight-round">
+          <span class="summary-label">Pendapatan Kotor (Bulat 500)</span>
+          <span class="summary-value" id="sumGrandTotalRound">Rp 0</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Total Modal</span>
+          <span class="summary-value" id="sumTotalModal">Rp 0</span>
+        </div>
+        <div class="summary-row highlight-profit">
+          <span class="summary-label">Untung Bersih</span>
+          <span class="summary-value" id="sumNetProfit">Rp 0</span>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Hitung Kembalian">
+        <h2 class="section-title" style="margin-bottom:10px;">Hitung Kembalian (Opsional)</h2>
+        <div class="mode-toggle" role="group" aria-label="Pilih dasar tagihan">
+          <button type="button" id="btnBaseRound" class="mode-btn active">Pakai Bulat (500)</button>
+          <button type="button" id="btnBaseExact" class="mode-btn">Pakai Total Asli</button>
+        </div>
+        <div class="pay-input-wrap">
+          <span class="pay-prefix">Rp</span>
+          <input type="text" id="inputBayar" class="pay-input" inputmode="numeric" placeholder="0" aria-label="Uang Bayar">
+        </div>
+        <div class="quick-money">
+          <button type="button" class="quick-btn" data-quick="exact">Uang Pas</button>
+          <button type="button" class="quick-btn" data-quick="20000">20 rb</button>
+          <button type="button" class="quick-btn" data-quick="50000">50 rb</button>
+          <button type="button" class="quick-btn" data-quick="100000">100 rb</button>
+          <button type="button" class="quick-btn" data-quick="clear">Hapus</button>
+        </div>
+        <div id="changeBox" class="change-box neutral">
+          <span id="changeLabel">Uang Kembalian</span>
+          <span id="changeAmount" class="change-amount">Rp 0</span>
+        </div>
+      </section>
+
+      <button type="button" id="btnSaveTransaction" class="btn-save-tx">
+        <span>✅</span><span>Simpan ke Laporan Hari Ini</span>
+      </button>
+
+      <div class="action-grid">
+        <button type="button" id="btnShowDetail" class="btn-primary-big">Lihat Rincian Tabel</button>
+        <button type="button" id="btnResetQty" class="btn-secondary-big">Reset Jumlah ke 0</button>
+      </div>
     </div>
-    <section id="productList" class="product-list" aria-label="Daftar Produk"></section>
 
-    <button type="button" id="btnOpenAddProduct" class="btn-add-product">+ Tambah Produk Baru</button>
+    <!-- ==================== VIEW 2: PENGELUARAN ==================== -->
+    <div id="viewPengeluaran" class="view-panel">
+      <div class="stat-pair">
+        <div class="stat-box red">
+          <div class="stat-box-label">Pengeluaran Hari Ini</div>
+          <div class="stat-box-val" id="expTodayTotal">Rp 0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-label">Pengeluaran Bulan Ini</div>
+          <div class="stat-box-val" id="expMonthTotal">Rp 0</div>
+        </div>
+      </div>
 
-    <!-- Ringkasan -->
-    <section class="summary-card" aria-label="Ringkasan Total">
-      <h2 class="section-title" style="margin-bottom:8px;">Ringkasan Hitungan</h2>
-      <div class="summary-row">
-        <span class="summary-label">Pendapatan Kotor (Total)</span>
-        <span class="summary-value" id="sumGrandTotal">Rp 0</span>
-      </div>
-      <div class="summary-row highlight-round">
-        <span class="summary-label">Pendapatan Kotor (Bulat 500)</span>
-        <span class="summary-value" id="sumGrandTotalRound">Rp 0</span>
-      </div>
-      <div class="summary-row">
-        <span class="summary-label">Total Modal</span>
-        <span class="summary-value" id="sumTotalModal">Rp 0</span>
-      </div>
-      <div class="summary-row highlight-profit">
-        <span class="summary-label">Untung Bersih</span>
-        <span class="summary-value" id="sumNetProfit">Rp 0</span>
-      </div>
-    </section>
+      <section class="card" aria-label="Catat Pengeluaran">
+        <h2 class="section-title" style="margin-bottom:12px;">Catat Pengeluaran Baru</h2>
+        <form id="formExpense">
+          <div class="form-group">
+            <label class="form-label" for="inputExpDate">Tanggal</label>
+            <input type="date" id="inputExpDate" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="inputExpNote">Keterangan Pengeluaran</label>
+            <input type="text" id="inputExpNote" class="form-input" placeholder="Contoh: Bensin, plastik, listrik, makan" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="inputExpAmount">Jumlah (Rp)</label>
+            <div class="pay-input-wrap">
+              <span class="pay-prefix">Rp</span>
+              <input type="text" id="inputExpAmount" class="pay-input" inputmode="numeric" placeholder="0" required>
+            </div>
+            <div class="quick-money">
+              <button type="button" class="quick-btn" data-exp-quick="10000">10 rb</button>
+              <button type="button" class="quick-btn" data-exp-quick="20000">20 rb</button>
+              <button type="button" class="quick-btn" data-exp-quick="50000">50 rb</button>
+              <button type="button" class="quick-btn" data-exp-quick="100000">100 rb</button>
+            </div>
+          </div>
+          <button type="submit" class="btn-save-tx" style="background:var(--red);margin-top:8px;">
+            <span>+</span><span>Simpan Pengeluaran</span>
+          </button>
+        </form>
+      </section>
 
-    <!-- Uang Bayar & Kembalian -->
-    <section class="payment-card" aria-label="Hitung Kembalian">
-      <h2 class="section-title" style="margin-bottom:10px;">Hitung Kembalian (Opsional)</h2>
-      <div class="mode-toggle" role="group" aria-label="Pilih dasar tagihan">
-        <button type="button" id="btnBaseRound" class="mode-btn active">Pakai Bulat (500)</button>
-        <button type="button" id="btnBaseExact" class="mode-btn">Pakai Total Asli</button>
+      <div class="filter-row" role="group" aria-label="Filter pengeluaran">
+        <button type="button" class="filter-chip active" data-exp-filter="today">Hari Ini</button>
+        <button type="button" class="filter-chip" data-exp-filter="month">Bulan Ini</button>
+        <button type="button" class="filter-chip" data-exp-filter="all">Semua</button>
       </div>
-      <div class="pay-input-wrap">
-        <span class="pay-prefix">Rp</span>
-        <input type="text" id="inputBayar" class="pay-input" inputmode="numeric" placeholder="0" aria-label="Uang Bayar">
-      </div>
-      <div class="quick-money">
-        <button type="button" class="quick-btn" data-quick="exact">Uang Pas</button>
-        <button type="button" class="quick-btn" data-quick="20000">20 rb</button>
-        <button type="button" class="quick-btn" data-quick="50000">50 rb</button>
-        <button type="button" class="quick-btn" data-quick="100000">100 rb</button>
-        <button type="button" class="quick-btn" data-quick="clear">Hapus</button>
-      </div>
-      <div id="changeBox" class="change-box neutral">
-        <span id="changeLabel">Uang Kembalian</span>
-        <span id="changeAmount" class="change-amount">Rp 0</span>
-      </div>
-    </section>
 
-    <!-- Aksi Utama -->
-    <div class="action-grid">
-      <button type="button" id="btnShowDetail" class="btn-primary-big">Lihat Rincian Tabel</button>
-      <button type="button" id="btnResetQty" class="btn-secondary-big">Reset Jumlah ke 0</button>
+      <div id="expenseList" class="record-list"></div>
+    </div>
+
+    <!-- ==================== VIEW 3: LAPORAN ==================== -->
+    <div id="viewLaporan" class="view-panel">
+      <div class="mode-toggle" style="margin-top:10px;" role="group" aria-label="Mode Laporan">
+        <button type="button" id="btnReportDaily" class="mode-btn active">Laporan Harian</button>
+        <button type="button" id="btnReportMonthly" class="mode-btn">Laporan Bulanan</button>
+      </div>
+
+      <!-- Daily Report -->
+      <div id="reportDailySection">
+        <div class="picker-bar">
+          <button type="button" id="btnPrevDay" class="picker-nav-btn" aria-label="Hari sebelumnya">◀</button>
+          <div class="picker-label-wrap">
+            <div class="picker-label" id="reportDateLabel">Hari Ini</div>
+            <div class="picker-sub" id="reportDateSub"></div>
+          </div>
+          <button type="button" id="btnNextDay" class="picker-nav-btn" aria-label="Hari berikutnya">▶</button>
+        </div>
+
+        <section class="summary-card">
+          <h2 class="section-title" style="margin-bottom:8px;">Ringkasan Hari Ini</h2>
+          <div class="summary-row">
+            <span class="summary-label">Total Pendapatan</span>
+            <span class="summary-value" id="repDayRevenue">Rp 0</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">Total Modal Barang</span>
+            <span class="summary-value" id="repDayModal">Rp 0</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">Untung dari Penjualan</span>
+            <span class="summary-value" style="color:var(--green);" id="repDayGrossProfit">Rp 0</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">Pengeluaran Hari Ini</span>
+            <span class="summary-value" style="color:var(--red);" id="repDayExpense">Rp 0</span>
+          </div>
+          <div class="summary-row highlight-profit" id="repDayNetRow">
+            <span class="summary-label">Keuntungan Bersih</span>
+            <span class="summary-value" id="repDayNetProfit">Rp 0</span>
+          </div>
+        </section>
+
+        <button type="button" id="btnCopyDailyReport" class="btn-primary-big" style="width:100%;margin-top:12px;">
+          Salin Laporan Harian
+        </button>
+
+        <div class="section-header">
+          <h2 class="section-title">Pelanggan yang Beli</h2>
+          <span style="font-size:0.88rem;color:var(--text-muted);font-weight:700;" id="repDayTxCount">0 transaksi</span>
+        </div>
+        <div id="repDayTxList" class="record-list"></div>
+
+        <div class="section-header">
+          <h2 class="section-title">Pengeluaran Tanggal Ini</h2>
+          <span style="font-size:0.88rem;color:var(--text-muted);font-weight:700;" id="repDayExpCount">0 catatan</span>
+        </div>
+        <div id="repDayExpList" class="record-list"></div>
+      </div>
+
+      <!-- Monthly Report -->
+      <div id="reportMonthlySection" style="display:none;">
+        <div class="picker-bar">
+          <button type="button" id="btnPrevMonth" class="picker-nav-btn" aria-label="Bulan sebelumnya">◀</button>
+          <div class="picker-label-wrap">
+            <div class="picker-label" id="reportMonthLabel">Bulan Ini</div>
+            <div class="picker-sub" id="reportMonthSub"></div>
+          </div>
+          <button type="button" id="btnNextMonth" class="picker-nav-btn" aria-label="Bulan berikutnya">▶</button>
+        </div>
+
+        <section class="summary-card">
+          <h2 class="section-title" style="margin-bottom:8px;">Ringkasan Bulan Ini</h2>
+          <div class="summary-row">
+            <span class="summary-label">Total Transaksi</span>
+            <span class="summary-value" id="repMonthTxCount">0</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">Total Pendapatan</span>
+            <span class="summary-value" id="repMonthRevenue">Rp 0</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">Total Modal Barang</span>
+            <span class="summary-value" id="repMonthModal">Rp 0</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">Total Untung Penjualan</span>
+            <span class="summary-value" style="color:var(--green);" id="repMonthGrossProfit">Rp 0</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">Total Pengeluaran</span>
+            <span class="summary-value" style="color:var(--red);" id="repMonthExpense">Rp 0</span>
+          </div>
+          <div class="summary-row highlight-profit" id="repMonthNetRow">
+            <span class="summary-label">Untung Bersih Bulanan</span>
+            <span class="summary-value" id="repMonthNetProfit">Rp 0</span>
+          </div>
+        </section>
+
+        <button type="button" id="btnCopyMonthlyReport" class="btn-primary-big" style="width:100%;margin-top:12px;">
+          Salin Laporan Bulanan
+        </button>
+
+        <div class="section-header">
+          <h2 class="section-title">Rekap per Pelanggan</h2>
+        </div>
+        <div id="repMonthCustomerWrap" class="table-wrap" style="background:var(--surface);">
+          <table style="min-width:340px;">
+            <thead>
+              <tr>
+                <th>Pelanggan</th>
+                <th class="num">Beli</th>
+                <th class="num">Belanja</th>
+                <th class="num">Untung</th>
+              </tr>
+            </thead>
+            <tbody id="repMonthCustomerBody"></tbody>
+          </table>
+        </div>
+
+        <div class="section-header">
+          <h2 class="section-title">Rekap per Tanggal</h2>
+        </div>
+        <div id="repMonthDateList" class="record-list"></div>
+      </div>
     </div>
   </main>
 
-  <!-- Bar Ringkas Bawah -->
-  <div class="sticky-bar">
-    <div class="sticky-inner">
+  <!-- Bar Ringkas Kasir (di atas menu bawah) -->
+  <div id="kasirMiniBar" class="kasir-mini-bar visible">
+    <div class="kasir-mini-inner">
       <div class="sticky-totals">
         <span class="sticky-label">Total Bulat (500)</span>
         <span class="sticky-main" id="stickyTotal">Rp 0</span>
         <span class="sticky-profit" id="stickyProfit">Untung: Rp 0</span>
       </div>
-      <button type="button" id="btnStickyDetail" class="btn-sticky-detail">Rincian</button>
+      <button type="button" id="btnStickySave" class="btn-sticky-save">Simpan Laporan</button>
     </div>
   </div>
+
+  <!-- Menu Navigasi Bawah -->
+  <nav class="bottom-nav" aria-label="Menu Utama">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-item active" data-tab="kasir">
+        <span class="nav-icon">👥</span>
+        <span class="nav-label">Pelanggan</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="pengeluaran">
+        <span class="nav-icon">💸</span>
+        <span class="nav-label">Pengeluaran</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="laporan">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label">Laporan</span>
+      </button>
+    </div>
+  </nav>
 
   <!-- Modal Tambah / Ubah Pelanggan -->
   <div id="modalCustomer" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalCustomerTitle">
@@ -1157,6 +1674,29 @@
     </div>
   </div>
 
+  <!-- Modal Simpan Transaksi ke Laporan -->
+  <div id="modalSaveTx" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalSaveTxTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalSaveTxTitle" class="modal-title">Simpan ke Laporan</h3>
+        <button type="button" class="btn-close" data-close="modalSaveTx" aria-label="Tutup">×</button>
+      </div>
+      <div id="saveTxPreview" class="table-summary" style="margin-bottom:14px;"></div>
+      <div class="form-group">
+        <label class="form-label" for="inputTxDate">Tanggal Transaksi</label>
+        <input type="date" id="inputTxDate" class="form-input">
+      </div>
+      <label style="display:flex;align-items:center;gap:10px;font-weight:700;cursor:pointer;padding:6px 0;">
+        <input type="checkbox" id="chkResetAfterSave" checked style="width:22px;height:22px;">
+        <span>Kosongkan jumlah terjual ke 0 setelah disimpan</span>
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" data-close="modalSaveTx">Batal</button>
+        <button type="button" id="btnConfirmSaveTx" class="btn-save" style="background:var(--green);">Simpan Transaksi</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal Konfirmasi -->
   <div id="modalConfirm" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalConfirmTitle">
     <div class="modal">
@@ -1176,6 +1716,67 @@
 
   <script>
     const STORAGE_KEY = 'hitung_penjualan_offline_v1';
+
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getCurrentMonthISO() {
+      return getTodayISO().slice(0, 7);
+    }
+
+    function formatTimeNow() {
+      const now = new Date();
+      return String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    }
+
+    const BULAN_ID = [
+      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+    ];
+
+    const HARI_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+
+    function formatDateIndo(iso) {
+      if (!iso || iso.length < 10) return iso || '-';
+      const parts = iso.split('-').map(Number);
+      const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+      if (isNaN(dt.getTime())) return iso;
+      return `${HARI_ID[dt.getDay()]}, ${parts[2]} ${BULAN_ID[parts[1] - 1]} ${parts[0]}`;
+    }
+
+    function formatDateShort(iso) {
+      if (!iso || iso.length < 10) return iso || '-';
+      const parts = iso.split('-').map(Number);
+      return `${parts[2]} ${BULAN_ID[parts[1] - 1]} ${parts[0]}`;
+    }
+
+    function formatMonthIndo(ym) {
+      if (!ym || ym.length < 7) return ym || '-';
+      const parts = ym.split('-').map(Number);
+      return `${BULAN_ID[parts[1] - 1]} ${parts[0]}`;
+    }
+
+    function shiftDateISO(iso, deltaDays) {
+      const parts = iso.split('-').map(Number);
+      const dt = new Date(parts[0], parts[1] - 1, parts[2] + deltaDays);
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      const d = String(dt.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function shiftMonthISO(ym, deltaMonths) {
+      const parts = ym.split('-').map(Number);
+      const dt = new Date(parts[0], parts[1] - 1 + deltaMonths, 1);
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, '0');
+      return `${y}-${m}`;
+    }
 
     function createDefaultProducts() {
       return [
@@ -1198,13 +1799,21 @@
             hargaBayar: 0,
             produk: createDefaultProducts()
           }
-        ]
+        ],
+        salesHistory: [],
+        expenses: []
       };
     }
 
     let state = loadState();
-    let customerModalMode = 'add'; // 'add' | 'rename'
-    let editingProductId = null;   // null = add new
+    let activeTab = 'kasir';         // 'kasir' | 'pengeluaran' | 'laporan'
+    let expFilter = 'today';         // 'today' | 'month' | 'all'
+    let reportMode = 'daily';        // 'daily' | 'monthly'
+    let reportDate = getTodayISO();
+    let reportMonth = getCurrentMonthISO();
+
+    let customerModalMode = 'add';   // 'add' | 'rename'
+    let editingProductId = null;     // null = add new
     let confirmCallback = null;
     let toastTimer = null;
 
@@ -1216,6 +1825,8 @@
         if (!parsed || !Array.isArray(parsed.customers) || parsed.customers.length === 0) {
           return createDefaultState();
         }
+        if (!Array.isArray(parsed.salesHistory)) parsed.salesHistory = [];
+        if (!Array.isArray(parsed.expenses)) parsed.expenses = [];
         return parsed;
       } catch (e) {
         return createDefaultState();
@@ -1226,7 +1837,7 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (e) {
-        // Penyimpanan mungkin penuh atau diblokir; tetap lanjut berjalan di memori
+        // Tetap berjalan di memori
       }
     }
 
@@ -1245,7 +1856,8 @@
 
     function formatRp(num) {
       const safe = Number.isFinite(num) ? Math.round(num) : 0;
-      return 'Rp ' + safe.toLocaleString('id-ID');
+      const prefix = safe < 0 ? '-Rp ' : 'Rp ';
+      return prefix + Math.abs(safe).toLocaleString('id-ID');
     }
 
     function formatNumberInput(num) {
@@ -1261,7 +1873,6 @@
     function parseModalExpression(raw) {
       const text = String(raw || '').trim().replace(/\s+/g, '');
       if (!text) return NaN;
-      // Hanya izinkan angka, titik/koma desimal, dan satu tanda bagi '/'
       if (text.includes('/')) {
         const parts = text.split('/');
         if (parts.length !== 2) return NaN;
@@ -1338,9 +1949,7 @@
       el.textContent = msg;
       el.classList.add('show');
       if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        el.classList.remove('show');
-      }, 2200);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
     }
 
     function openModal(id) {
@@ -1358,6 +1967,66 @@
       openModal('modalConfirm');
     }
 
+    function copyText(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (e) {
+        showToast('Gagal menyalin teks');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+
+      document.getElementById('viewKasir').classList.toggle('active', tab === 'kasir');
+      document.getElementById('viewPengeluaran').classList.toggle('active', tab === 'pengeluaran');
+      document.getElementById('viewLaporan').classList.toggle('active', tab === 'laporan');
+
+      const miniBar = document.getElementById('kasirMiniBar');
+      miniBar.classList.toggle('visible', tab === 'kasir');
+
+      const titleEl = document.getElementById('headerTitle');
+      const subEl = document.getElementById('headerSubtitle');
+      if (tab === 'kasir') {
+        titleEl.textContent = 'Hitung Penjualan';
+        subEl.textContent = 'Air Galon & LPG • Tersimpan di HP';
+        document.body.style.paddingBottom = '148px';
+        renderKasir();
+      } else if (tab === 'pengeluaran') {
+        titleEl.textContent = 'Catat Pengeluaran';
+        subEl.textContent = 'Biaya harian & operasional usaha';
+        document.body.style.paddingBottom = '96px';
+        renderExpenses();
+      } else {
+        titleEl.textContent = 'Laporan Untung';
+        subEl.textContent = 'Rekap harian & bulanan otomatis';
+        document.body.style.paddingBottom = '96px';
+        renderReports();
+      }
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+
+    // ==================== RENDER: KASIR ====================
     function renderCustomers() {
       const listEl = document.getElementById('customerList');
       const active = getActiveCustomer();
@@ -1371,9 +2040,7 @@
 
       listEl.innerHTML = html;
       document.getElementById('activeCustomerLabel').textContent = active.nama;
-
-      const delBtn = document.getElementById('btnDeleteCustomer');
-      delBtn.style.display = state.customers.length > 1 ? 'inline-flex' : 'none';
+      document.getElementById('btnDeleteCustomer').style.display = state.customers.length > 1 ? 'inline-flex' : 'none';
     }
 
     function renderProducts() {
@@ -1476,7 +2143,7 @@
       }
     }
 
-    function renderAll() {
+    function renderKasir() {
       renderCustomers();
       renderProducts();
       renderSummaryAndPayment();
@@ -1506,13 +2173,227 @@
       renderSummaryAndPayment();
     }
 
+    // ==================== RENDER: PENGELUARAN ====================
+    function renderExpenses() {
+      const today = getTodayISO();
+      const thisMonth = getCurrentMonthISO();
+
+      const todayTotal = state.expenses
+        .filter(e => e.date === today)
+        .reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+      const monthTotal = state.expenses
+        .filter(e => (e.date || '').startsWith(thisMonth))
+        .reduce((sum, e) => sum + (Number(e.amount) || 0), 0);
+
+      document.getElementById('expTodayTotal').textContent = formatRp(todayTotal);
+      document.getElementById('expMonthTotal').textContent = formatRp(monthTotal);
+
+      document.querySelectorAll('[data-exp-filter]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.expFilter === expFilter);
+      });
+
+      let filtered = [...state.expenses].sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
+      if (expFilter === 'today') {
+        filtered = filtered.filter(e => e.date === today);
+      } else if (expFilter === 'month') {
+        filtered = filtered.filter(e => (e.date || '').startsWith(thisMonth));
+      }
+
+      const listEl = document.getElementById('expenseList');
+      if (filtered.length === 0) {
+        const msg = expFilter === 'today' ? 'Belum ada pengeluaran hari ini.' : 'Belum ada catatan pengeluaran.';
+        listEl.innerHTML = `<div class="empty-state">${msg}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(e => `
+        <div class="record-card">
+          <div class="record-top">
+            <div>
+              <h3 class="record-title">${escapeHtml(e.note)}</h3>
+              <div class="record-meta">${formatDateShort(e.date)}${e.time ? ' • ' + escapeHtml(e.time) : ''}</div>
+            </div>
+            <div class="record-amount red">${formatRp(e.amount)}</div>
+          </div>
+          <div class="record-bottom">
+            <span>Biaya / Pengeluaran</span>
+            <button type="button" class="btn-outline danger" data-del-exp="${escapeHtml(e.id)}" style="min-height:36px;padding:4px 10px;font-size:0.84rem;">Hapus</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== RENDER: LAPORAN ====================
+    function applyNetRowStyle(rowEl, value) {
+      rowEl.classList.remove('highlight-profit', 'highlight-loss');
+      rowEl.classList.add(value < 0 ? 'highlight-loss' : 'highlight-profit');
+    }
+
+    function renderDailyReport() {
+      const today = getTodayISO();
+      document.getElementById('reportDateLabel').textContent = reportDate === today ? 'Hari Ini' : formatDateShort(reportDate);
+      document.getElementById('reportDateSub').textContent = formatDateIndo(reportDate);
+
+      const txs = state.salesHistory.filter(t => t.date === reportDate);
+      const exps = state.expenses.filter(e => e.date === reportDate);
+
+      const revenue = txs.reduce((s, t) => s + (Number(t.grandTotal) || 0), 0);
+      const modal = txs.reduce((s, t) => s + (Number(t.totalModal) || 0), 0);
+      const grossProfit = txs.reduce((s, t) => s + (Number(t.profit) || 0), 0);
+      const totalExp = exps.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const netProfit = grossProfit - totalExp;
+
+      document.getElementById('repDayRevenue').textContent = formatRp(revenue);
+      document.getElementById('repDayModal').textContent = formatRp(modal);
+      document.getElementById('repDayGrossProfit').textContent = formatRp(grossProfit);
+      document.getElementById('repDayExpense').textContent = formatRp(totalExp);
+      document.getElementById('repDayNetProfit').textContent = formatRp(netProfit);
+      applyNetRowStyle(document.getElementById('repDayNetRow'), netProfit);
+
+      document.getElementById('repDayTxCount').textContent = txs.length + ' transaksi';
+      const txListEl = document.getElementById('repDayTxList');
+      if (txs.length === 0) {
+        txListEl.innerHTML = `<div class="empty-state">Belum ada penjualan disimpan pada tanggal ini.<br><span style="font-size:0.9rem;font-weight:500;">Simpan lewat menu <strong>Pelanggan</strong> → tombol hijau <strong>Simpan ke Laporan Hari Ini</strong>.</span></div>`;
+      } else {
+        txListEl.innerHTML = [...txs].reverse().map(t => {
+          const itemSummary = (t.items || []).map(i => `${escapeHtml(i.nama)} (${i.terjual})`).join(', ');
+          return `<div class="record-card">
+            <div class="record-top">
+              <div>
+                <h3 class="record-title">👤 ${escapeHtml(t.customerName)}</h3>
+                <div class="record-meta">${t.time ? escapeHtml(t.time) + ' • ' : ''}${itemSummary || 'Transaksi'}</div>
+              </div>
+              <div class="record-amount green">+${formatRp(t.profit)}</div>
+            </div>
+            <div class="record-bottom">
+              <span>Jual: <strong>${formatRp(t.grandTotal)}</strong> • Modal: ${formatRp(t.totalModal)}</span>
+              <button type="button" class="btn-outline danger" data-del-tx="${escapeHtml(t.id)}" style="min-height:36px;padding:4px 10px;font-size:0.84rem;">Hapus</button>
+            </div>
+          </div>`;
+        }).join('');
+      }
+
+      document.getElementById('repDayExpCount').textContent = exps.length + ' catatan';
+      const expListEl = document.getElementById('repDayExpList');
+      if (exps.length === 0) {
+        expListEl.innerHTML = `<div class="empty-state">Tidak ada pengeluaran pada tanggal ini.</div>`;
+      } else {
+        expListEl.innerHTML = [...exps].reverse().map(e => `
+          <div class="record-card">
+            <div class="record-top">
+              <div>
+                <h3 class="record-title">💸 ${escapeHtml(e.note)}</h3>
+                <div class="record-meta">${e.time ? 'Jam ' + escapeHtml(e.time) : ''}</div>
+              </div>
+              <div class="record-amount red">-${formatRp(e.amount)}</div>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderMonthlyReport() {
+      const thisMonth = getCurrentMonthISO();
+      document.getElementById('reportMonthLabel').textContent = formatMonthIndo(reportMonth);
+      document.getElementById('reportMonthSub').textContent = reportMonth === thisMonth ? 'Bulan berjalan' : 'Arsip bulanan';
+
+      const txs = state.salesHistory.filter(t => (t.date || '').startsWith(reportMonth));
+      const exps = state.expenses.filter(e => (e.date || '').startsWith(reportMonth));
+
+      const revenue = txs.reduce((s, t) => s + (Number(t.grandTotal) || 0), 0);
+      const modal = txs.reduce((s, t) => s + (Number(t.totalModal) || 0), 0);
+      const grossProfit = txs.reduce((s, t) => s + (Number(t.profit) || 0), 0);
+      const totalExp = exps.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const netProfit = grossProfit - totalExp;
+
+      document.getElementById('repMonthTxCount').textContent = txs.length + ' transaksi';
+      document.getElementById('repMonthRevenue').textContent = formatRp(revenue);
+      document.getElementById('repMonthModal').textContent = formatRp(modal);
+      document.getElementById('repMonthGrossProfit').textContent = formatRp(grossProfit);
+      document.getElementById('repMonthExpense').textContent = formatRp(totalExp);
+      document.getElementById('repMonthNetProfit').textContent = formatRp(netProfit);
+      applyNetRowStyle(document.getElementById('repMonthNetRow'), netProfit);
+
+      // Rekap per pelanggan
+      const byCust = {};
+      txs.forEach(t => {
+        const key = t.customerName || 'Tanpa Nama';
+        if (!byCust[key]) byCust[key] = { name: key, count: 0, revenue: 0, profit: 0 };
+        byCust[key].count += 1;
+        byCust[key].revenue += Number(t.grandTotal) || 0;
+        byCust[key].profit += Number(t.profit) || 0;
+      });
+      const custRows = Object.values(byCust).sort((a, b) => b.profit - a.profit);
+      const custBody = document.getElementById('repMonthCustomerBody');
+      if (custRows.length === 0) {
+        custBody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:16px;">Belum ada transaksi di bulan ini.</td></tr>`;
+      } else {
+        custBody.innerHTML = custRows.map(c => `<tr>
+          <td><strong>${escapeHtml(c.name)}</strong></td>
+          <td class="num">${c.count}x</td>
+          <td class="num">${formatRp(c.revenue)}</td>
+          <td class="num" style="color:var(--green);font-weight:800;">${formatRp(c.profit)}</td>
+        </tr>`).join('');
+      }
+
+      // Rekap per tanggal
+      const byDate = {};
+      txs.forEach(t => {
+        const d = t.date;
+        if (!byDate[d]) byDate[d] = { date: d, txCount: 0, grossProfit: 0, expense: 0 };
+        byDate[d].txCount += 1;
+        byDate[d].grossProfit += Number(t.profit) || 0;
+      });
+      exps.forEach(e => {
+        const d = e.date;
+        if (!byDate[d]) byDate[d] = { date: d, txCount: 0, grossProfit: 0, expense: 0 };
+        byDate[d].expense += Number(e.amount) || 0;
+      });
+      const dateRows = Object.values(byDate).sort((a, b) => b.date.localeCompare(a.date));
+      const dateListEl = document.getElementById('repMonthDateList');
+      if (dateRows.length === 0) {
+        dateListEl.innerHTML = `<div class="empty-state">Belum ada catatan transaksi atau pengeluaran di bulan ${formatMonthIndo(reportMonth)}.</div>`;
+      } else {
+        dateListEl.innerHTML = dateRows.map(r => {
+          const net = r.grossProfit - r.expense;
+          return `<div class="record-card">
+            <div class="record-top">
+              <div>
+                <h3 class="record-title">${formatDateShort(r.date)}</h3>
+                <div class="record-meta">${r.txCount} transaksi • Keluar: ${formatRp(r.expense)}</div>
+              </div>
+              <div class="record-amount ${net < 0 ? 'red' : 'green'}">${formatRp(net)}</div>
+            </div>
+            <div class="record-bottom">
+              <span>Untung Jual: ${formatRp(r.grossProfit)}</span>
+              <button type="button" class="btn-outline" data-jump-date="${escapeHtml(r.date)}" style="min-height:36px;padding:4px 10px;font-size:0.84rem;">Lihat Detail</button>
+            </div>
+          </div>`;
+        }).join('');
+      }
+    }
+
+    function renderReports() {
+      const isDaily = reportMode === 'daily';
+      document.getElementById('btnReportDaily').classList.toggle('active', isDaily);
+      document.getElementById('btnReportMonthly').classList.toggle('active', !isDaily);
+      document.getElementById('reportDailySection').style.display = isDaily ? 'block' : 'none';
+      document.getElementById('reportMonthlySection').style.display = isDaily ? 'none' : 'block';
+
+      if (isDaily) {
+        renderDailyReport();
+      } else {
+        renderMonthlyReport();
+      }
+    }
+
+    // ==================== MODALS & ACTIONS ====================
     function openDetailModal() {
       const customer = getActiveCustomer();
       const calc = calculateCustomer(customer);
       document.getElementById('detailCustomerSubtitle').textContent = 'Pelanggan: ' + customer.nama;
 
-      const body = document.getElementById('detailTableBody');
-      body.innerHTML = calc.rincian.map(item => `<tr>
+      document.getElementById('detailTableBody').innerHTML = calc.rincian.map(item => `<tr>
         <td><strong>${escapeHtml(item.nama)}</strong></td>
         <td class="num">${formatRp(item.harga)}</td>
         <td class="num">${formatRp(item.modal)}</td>
@@ -1541,6 +2422,26 @@
       openModal('modalDetail');
     }
 
+    function openSaveTxModal() {
+      const customer = getActiveCustomer();
+      const calc = calculateCustomer(customer);
+      if (calc.totalQty <= 0) {
+        showToast('Isi jumlah terjual dulu sebelum menyimpan');
+        return;
+      }
+      document.getElementById('inputTxDate').value = getTodayISO();
+      document.getElementById('chkResetAfterSave').checked = true;
+      document.getElementById('saveTxPreview').innerHTML = `
+        <div><span>Pelanggan</span><strong>${escapeHtml(customer.nama)}</strong></div>
+        <div><span>Total Barang Terjual</span><strong>${calc.totalQty}</strong></div>
+        <div><span>Pendapatan Kotor</span><strong>${formatRp(calc.grandTotal)}</strong></div>
+        <div><span>Pendapatan (Bulat 500)</span><strong style="color:var(--primary);">${formatRp(calc.grandTotalRound)}</strong></div>
+        <div><span>Total Modal</span><strong>${formatRp(calc.totalModal)}</strong></div>
+        <div class="profit-line"><span>Untung Bersih</span><span>${formatRp(calc.keuntunganBersih)}</span></div>
+      `;
+      openModal('modalSaveTx');
+    }
+
     function copyReceiptText() {
       const customer = getActiveCustomer();
       const calc = calculateCustomer(customer);
@@ -1567,37 +2468,72 @@
         lines.push(`Uang Bayar               : ${formatRp(customer.hargaBayar)}`);
         lines.push(`${k >= 0 ? 'Uang Kembalian' : 'Uang Kurang'}           : ${formatRp(Math.abs(k))}`);
       }
-      const text = lines.join('\n');
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => {
-          showToast('Teks struk berhasil disalin');
-        }).catch(() => fallbackCopy(text));
-      } else {
-        fallbackCopy(text);
-      }
+      copyText(lines.join('\n'), 'Teks struk berhasil disalin');
     }
 
-    function fallbackCopy(text) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast('Teks struk berhasil disalin');
-      } catch (e) {
-        showToast('Gagal menyalin teks');
+    function copyDailyReportText() {
+      const txs = state.salesHistory.filter(t => t.date === reportDate);
+      const exps = state.expenses.filter(e => e.date === reportDate);
+      const revenue = txs.reduce((s, t) => s + (Number(t.grandTotal) || 0), 0);
+      const modal = txs.reduce((s, t) => s + (Number(t.totalModal) || 0), 0);
+      const grossProfit = txs.reduce((s, t) => s + (Number(t.profit) || 0), 0);
+      const totalExp = exps.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const netProfit = grossProfit - totalExp;
+
+      const lines = [
+        `LAPORAN HARIAN (${formatDateIndo(reportDate)})`,
+        '----------------------------------------',
+        `Jumlah Transaksi      : ${txs.length}`,
+        `Total Pendapatan      : ${formatRp(revenue)}`,
+        `Total Modal           : ${formatRp(modal)}`,
+        `Untung Penjualan      : ${formatRp(grossProfit)}`,
+        `Total Pengeluaran     : ${formatRp(totalExp)}`,
+        `KEUNTUNGAN BERSIH     : ${formatRp(netProfit)}`,
+        '----------------------------------------'
+      ];
+      if (txs.length > 0) {
+        lines.push('Pelanggan:');
+        txs.forEach(t => lines.push(`- ${t.customerName}: jual ${formatRp(t.grandTotal)} (untung ${formatRp(t.profit)})`));
       }
-      document.body.removeChild(ta);
+      if (exps.length > 0) {
+        lines.push('Pengeluaran:');
+        exps.forEach(e => lines.push(`- ${e.note}: ${formatRp(e.amount)}`));
+      }
+      copyText(lines.join('\n'), 'Laporan harian berhasil disalin');
     }
 
-    // Event Listeners
+    function copyMonthlyReportText() {
+      const txs = state.salesHistory.filter(t => (t.date || '').startsWith(reportMonth));
+      const exps = state.expenses.filter(e => (e.date || '').startsWith(reportMonth));
+      const revenue = txs.reduce((s, t) => s + (Number(t.grandTotal) || 0), 0);
+      const modal = txs.reduce((s, t) => s + (Number(t.totalModal) || 0), 0);
+      const grossProfit = txs.reduce((s, t) => s + (Number(t.profit) || 0), 0);
+      const totalExp = exps.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const netProfit = grossProfit - totalExp;
+
+      const lines = [
+        `LAPORAN BULANAN (${formatMonthIndo(reportMonth)})`,
+        '----------------------------------------',
+        `Total Transaksi       : ${txs.length}`,
+        `Total Pendapatan      : ${formatRp(revenue)}`,
+        `Total Modal           : ${formatRp(modal)}`,
+        `Untung Penjualan      : ${formatRp(grossProfit)}`,
+        `Total Pengeluaran     : ${formatRp(totalExp)}`,
+        `UNTUNG BERSIH BULANAN : ${formatRp(netProfit)}`,
+        '----------------------------------------'
+      ];
+      copyText(lines.join('\n'), 'Laporan bulanan berhasil disalin');
+    }
+
+    // ==================== EVENT LISTENERS ====================
+    // Bottom nav
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // Customers
     document.getElementById('customerList').addEventListener('click', (e) => {
-      const addBtn = e.target.closest('#btnAddCustomerChip');
-      if (addBtn) {
+      if (e.target.closest('#btnAddCustomerChip')) {
         customerModalMode = 'add';
         document.getElementById('modalCustomerTitle').textContent = 'Tambah Pelanggan Baru';
         document.getElementById('inputCustomerName').value = '';
@@ -1606,12 +2542,11 @@
         setTimeout(() => document.getElementById('inputCustomerName').focus(), 80);
         return;
       }
-
       const chip = e.target.closest('.customer-chip[data-customer-id]');
       if (chip) {
         state.activeCustomerId = chip.dataset.customerId;
         saveState();
-        renderAll();
+        renderKasir();
       }
     });
 
@@ -1632,7 +2567,7 @@
         state.customers = state.customers.filter(c => c.id !== active.id);
         state.activeCustomerId = state.customers[0].id;
         saveState();
-        renderAll();
+        renderKasir();
         showToast(`Pelanggan "${active.nama}" dihapus`);
       });
     });
@@ -1667,11 +2602,11 @@
       }
 
       saveState();
-      renderAll();
+      renderKasir();
       closeModal('modalCustomer');
     });
 
-    // Product list interactions (delegated)
+    // Products
     const productListEl = document.getElementById('productList');
     productListEl.addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-action]');
@@ -1709,9 +2644,7 @@
       const customer = getActiveCustomer();
       const item = customer.produk.find(p => p.id === prodId);
       if (!item) return;
-
-      const qty = parseDigits(input.value);
-      item.terjual = qty;
+      item.terjual = parseDigits(input.value);
       saveState();
       updateSingleProductUI(prodId);
     });
@@ -1722,8 +2655,7 @@
       const prodId = input.dataset.productId;
       const customer = getActiveCustomer();
       const item = customer.produk.find(p => p.id === prodId);
-      if (!item) return;
-      input.value = item.terjual;
+      if (item) input.value = item.terjual;
     }, true);
 
     document.getElementById('btnOpenAddProduct').addEventListener('click', () => {
@@ -1760,14 +2692,8 @@
       const modalExpr = document.getElementById('inputProdModal').value.trim();
       const modalVal = parseModalExpression(modalExpr);
 
-      if (!nama) {
-        showToast('Nama produk wajib diisi');
-        return;
-      }
-      if (!Number.isFinite(modalVal)) {
-        showToast('Periksa kembali angka modal');
-        return;
-      }
+      if (!nama) { showToast('Nama produk wajib diisi'); return; }
+      if (!Number.isFinite(modalVal)) { showToast('Periksa kembali angka modal'); return; }
 
       const customer = getActiveCustomer();
       if (editingProductId) {
@@ -1780,19 +2706,12 @@
         }
         showToast(`Harga "${nama}" diperbarui`);
       } else {
-        customer.produk.push({
-          id: 'p-' + Date.now(),
-          nama,
-          harga,
-          modalExpr,
-          modal: modalVal,
-          terjual: 0
-        });
+        customer.produk.push({ id: 'p-' + Date.now(), nama, harga, modalExpr, modal: modalVal, terjual: 0 });
         showToast(`Produk "${nama}" ditambahkan`);
       }
 
       saveState();
-      renderAll();
+      renderKasir();
       closeModal('modalProduct');
     });
 
@@ -1806,7 +2725,7 @@
       askConfirm('Hapus Produk', `Hapus produk "${item.nama}" dari pelanggan ${customer.nama}?`, () => {
         customer.produk = customer.produk.filter(p => p.id !== item.id);
         saveState();
-        renderAll();
+        renderKasir();
         showToast(`Produk "${item.nama}" dihapus`);
       });
     });
@@ -1833,7 +2752,7 @@
       renderSummaryAndPayment();
     });
 
-    document.querySelectorAll('.quick-btn').forEach(btn => {
+    document.querySelectorAll('[data-quick]').forEach(btn => {
       btn.addEventListener('click', () => {
         const customer = getActiveCustomer();
         const calc = calculateCustomer(customer);
@@ -1851,10 +2770,54 @@
       });
     });
 
-    // Main actions
+    // Kasir actions
     document.getElementById('btnShowDetail').addEventListener('click', openDetailModal);
-    document.getElementById('btnStickyDetail').addEventListener('click', openDetailModal);
     document.getElementById('btnCopyReceipt').addEventListener('click', copyReceiptText);
+    document.getElementById('btnSaveTransaction').addEventListener('click', openSaveTxModal);
+    document.getElementById('btnStickySave').addEventListener('click', openSaveTxModal);
+
+    document.getElementById('btnConfirmSaveTx').addEventListener('click', () => {
+      const customer = getActiveCustomer();
+      const calc = calculateCustomer(customer);
+      if (calc.totalQty <= 0) {
+        closeModal('modalSaveTx');
+        return;
+      }
+      const dateVal = document.getElementById('inputTxDate').value || getTodayISO();
+      const resetAfter = document.getElementById('chkResetAfterSave').checked;
+
+      state.salesHistory.push({
+        id: 'tx-' + Date.now(),
+        date: dateVal,
+        time: formatTimeNow(),
+        createdAt: Date.now(),
+        customerId: customer.id,
+        customerName: customer.nama,
+        grandTotal: calc.grandTotal,
+        grandTotalRound: calc.grandTotalRound,
+        totalModal: calc.totalModal,
+        profit: calc.keuntunganBersih,
+        items: calc.rincian.filter(i => i.terjual > 0).map(i => ({
+          nama: i.nama,
+          harga: i.harga,
+          modal: i.modal,
+          terjual: i.terjual,
+          subtotal: i.subtotal
+        }))
+      });
+
+      if (resetAfter) {
+        customer.produk.forEach(p => { p.terjual = 0; });
+        customer.hargaBayar = 0;
+      }
+
+      saveState();
+      closeModal('modalSaveTx');
+      reportDate = dateVal;
+      reportMonth = dateVal.slice(0, 7);
+      renderKasir();
+      showToast(`Tersimpan ke laporan ${formatDateShort(dateVal)}`);
+    });
 
     document.getElementById('btnResetQty').addEventListener('click', () => {
       const customer = getActiveCustomer();
@@ -1862,11 +2825,125 @@
         customer.produk.forEach(p => { p.terjual = 0; });
         customer.hargaBayar = 0;
         saveState();
-        renderAll();
+        renderKasir();
         showToast('Jumlah terjual direset ke 0');
       });
     });
 
+    // Expenses
+    document.getElementById('inputExpDate').value = getTodayISO();
+
+    document.getElementById('inputExpAmount').addEventListener('input', (e) => {
+      const val = parseDigits(e.target.value);
+      e.target.value = formatNumberInput(val);
+    });
+
+    document.querySelectorAll('[data-exp-quick]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = parseInt(btn.dataset.expQuick, 10);
+        document.getElementById('inputExpAmount').value = formatNumberInput(val);
+      });
+    });
+
+    document.getElementById('formExpense').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const dateVal = document.getElementById('inputExpDate').value || getTodayISO();
+      const note = document.getElementById('inputExpNote').value.trim();
+      const amount = parseDigits(document.getElementById('inputExpAmount').value);
+
+      if (!note) { showToast('Tulis keterangan pengeluaran'); return; }
+      if (amount <= 0) { showToast('Isi jumlah pengeluaran'); return; }
+
+      state.expenses.push({
+        id: 'exp-' + Date.now(),
+        date: dateVal,
+        time: formatTimeNow(),
+        createdAt: Date.now(),
+        note,
+        amount
+      });
+
+      document.getElementById('inputExpNote').value = '';
+      document.getElementById('inputExpAmount').value = '';
+      saveState();
+      renderExpenses();
+      showToast('Pengeluaran berhasil dicatat');
+    });
+
+    document.querySelectorAll('[data-exp-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        expFilter = btn.dataset.expFilter;
+        renderExpenses();
+      });
+    });
+
+    document.getElementById('expenseList').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-del-exp]');
+      if (!btn) return;
+      const id = btn.dataset.delExp;
+      const exp = state.expenses.find(x => x.id === id);
+      if (!exp) return;
+      askConfirm('Hapus Pengeluaran', `Hapus catatan "${exp.note}" (${formatRp(exp.amount)})?`, () => {
+        state.expenses = state.expenses.filter(x => x.id !== id);
+        saveState();
+        renderExpenses();
+        showToast('Pengeluaran dihapus');
+      });
+    });
+
+    // Reports
+    document.getElementById('btnReportDaily').addEventListener('click', () => {
+      reportMode = 'daily';
+      renderReports();
+    });
+    document.getElementById('btnReportMonthly').addEventListener('click', () => {
+      reportMode = 'monthly';
+      renderReports();
+    });
+
+    document.getElementById('btnPrevDay').addEventListener('click', () => {
+      reportDate = shiftDateISO(reportDate, -1);
+      renderDailyReport();
+    });
+    document.getElementById('btnNextDay').addEventListener('click', () => {
+      reportDate = shiftDateISO(reportDate, 1);
+      renderDailyReport();
+    });
+    document.getElementById('btnPrevMonth').addEventListener('click', () => {
+      reportMonth = shiftMonthISO(reportMonth, -1);
+      renderMonthlyReport();
+    });
+    document.getElementById('btnNextMonth').addEventListener('click', () => {
+      reportMonth = shiftMonthISO(reportMonth, 1);
+      renderMonthlyReport();
+    });
+
+    document.getElementById('btnCopyDailyReport').addEventListener('click', copyDailyReportText);
+    document.getElementById('btnCopyMonthlyReport').addEventListener('click', copyMonthlyReportText);
+
+    document.getElementById('repDayTxList').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-del-tx]');
+      if (!btn) return;
+      const id = btn.dataset.delTx;
+      const tx = state.salesHistory.find(t => t.id === id);
+      if (!tx) return;
+      askConfirm('Hapus Transaksi', `Hapus transaksi "${tx.customerName}" sebesar ${formatRp(tx.grandTotal)} dari laporan?`, () => {
+        state.salesHistory = state.salesHistory.filter(t => t.id !== id);
+        saveState();
+        renderDailyReport();
+        showToast('Transaksi dihapus dari laporan');
+      });
+    });
+
+    document.getElementById('repMonthDateList').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-jump-date]');
+      if (!btn) return;
+      reportDate = btn.dataset.jumpDate;
+      reportMode = 'daily';
+      renderReports();
+    });
+
+    // Confirm modal & close buttons
     document.getElementById('btnConfirmYes').addEventListener('click', () => {
       const fn = confirmCallback;
       confirmCallback = null;
@@ -1874,7 +2951,6 @@
       if (fn) fn();
     });
 
-    // Close modals
     document.querySelectorAll('[data-close]').forEach(btn => {
       btn.addEventListener('click', () => closeModal(btn.dataset.close));
     });
@@ -1886,15 +2962,14 @@
     });
 
     // Start
-    renderAll();
+    renderKasir();
 
-    // Daftarkan Service Worker agar bisa dibuka 100% offline setelah pertama kali dibuka di GitHub Pages
+    // Service Worker untuk mode offline GitHub Pages
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
     }
-
   </script>
 </body>
 </html>
