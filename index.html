@@ -1146,7 +1146,7 @@
       height: 100%;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
     }
 
     .nav-item {
@@ -1186,12 +1186,12 @@
     }
 
     .nav-icon {
-      font-size: 1.45rem;
+      font-size: 1.28rem;
       line-height: 1;
     }
 
     .nav-label {
-      font-size: 0.78rem;
+      font-size: 0.68rem;
       font-weight: 800;
       white-space: nowrap;
     }
@@ -1346,6 +1346,80 @@
       border-top: 1px dashed var(--border);
       margin-top: 4px;
       padding-top: 8px;
+    }
+
+    /* Stok Barang */
+    .stock-card {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border-light);
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .stock-card.low {
+      border-color: var(--red-border);
+      background: #fff5f5;
+    }
+
+    .stock-name {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .stock-qty {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--primary);
+      margin-top: 2px;
+    }
+
+    .stock-card.low .stock-qty {
+      color: var(--red);
+    }
+
+    .stock-btns {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-stock-in, .btn-stock-out {
+      min-height: 44px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-stock-in {
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1.5px solid var(--green-border);
+    }
+
+    .btn-stock-out {
+      background: var(--red-soft);
+      color: var(--red);
+      border: 1.5px solid var(--red-border);
+    }
+
+    .btn-setting-excel {
+      background: #166534;
+      color: #ffffff;
+      margin-top: 8px;
+    }
+
+    .btn-setting-excel:active {
+      background: #14532d;
     }
 
     /* Buku Utang (Piutang) */
@@ -1616,13 +1690,9 @@
       <section class="summary-card" aria-label="Ringkasan Total">
         <h2 class="section-title" style="margin-bottom:8px;">Ringkasan Hitungan</h2>
         <div id="summaryItemCheck" class="summary-check-box"></div>
-        <div class="summary-row">
+        <div class="summary-row highlight-round">
           <span class="summary-label">Pendapatan Kotor (Total)</span>
           <span class="summary-value" id="sumGrandTotal">Rp 0</span>
-        </div>
-        <div class="summary-row highlight-round">
-          <span class="summary-label">Pendapatan Kotor (Bulat 500)</span>
-          <span class="summary-value" id="sumGrandTotalRound">Rp 0</span>
         </div>
         <div class="summary-row">
           <span class="summary-label">Total Modal</span>
@@ -1636,10 +1706,6 @@
 
       <section class="card" aria-label="Hitung Kembalian">
         <h2 class="section-title" style="margin-bottom:10px;">Hitung Kembalian (Opsional)</h2>
-        <div class="mode-toggle" role="group" aria-label="Pilih dasar tagihan">
-          <button type="button" id="btnBaseRound" class="mode-btn active">Pakai Bulat (500)</button>
-          <button type="button" id="btnBaseExact" class="mode-btn">Pakai Total Asli</button>
-        </div>
         <div class="pay-input-wrap">
           <span class="pay-prefix">Rp</span>
           <input type="text" id="inputBayar" class="pay-input" inputmode="numeric" placeholder="0" aria-label="Uang Bayar">
@@ -1665,6 +1731,56 @@
         <button type="button" id="btnShowDetail" class="btn-primary-big">Lihat Rincian Tabel</button>
         <button type="button" id="btnResetQty" class="btn-secondary-big">Reset Jumlah ke 0</button>
       </div>
+    </div>
+
+    <!-- ==================== VIEW: STOK BARANG ==================== -->
+    <div id="viewStok" class="view-panel">
+      <div class="stat-pair">
+        <div class="stat-box green">
+          <div class="stat-box-label" id="stockStatInLabel">Masuk Hari Ini</div>
+          <div class="stat-box-val" id="stockTotalIn">0</div>
+        </div>
+        <div class="stat-box red">
+          <div class="stat-box-label" id="stockStatOutLabel">Keluar Hari Ini</div>
+          <div class="stat-box-val" id="stockTotalOut">0</div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <h2 class="section-title">Stok Barang Saat Ini</h2>
+        <button type="button" id="btnAddStockItem" class="btn-outline" style="min-height:38px;padding:4px 10px;font-size:0.86rem;">+ Barang</button>
+      </div>
+      <div id="stockItemList" class="record-list"></div>
+
+      <div class="filter-row" role="group" aria-label="Filter rekapan stok">
+        <button type="button" class="filter-chip active" data-stock-filter="today">Hari Ini</button>
+        <button type="button" class="filter-chip" data-stock-filter="month">Bulan Ini</button>
+        <button type="button" class="filter-chip" data-stock-filter="all">Semua</button>
+      </div>
+
+      <div class="section-header" style="margin-top:6px;">
+        <h2 class="section-title">Rekap per Barang</h2>
+        <button type="button" id="btnCopyStockReport" class="btn-outline" style="min-height:38px;padding:4px 10px;font-size:0.86rem;">Salin Rekap</button>
+      </div>
+      <div class="table-wrap" style="background:var(--surface);">
+        <table style="min-width:340px;">
+          <thead>
+            <tr>
+              <th>Barang</th>
+              <th class="num">Masuk</th>
+              <th class="num">Keluar</th>
+              <th class="num">Sisa Stok</th>
+            </tr>
+          </thead>
+          <tbody id="stockRecapTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="section-header">
+        <h2 class="section-title">Riwayat Keluar Masuk</h2>
+        <span style="font-size:0.85rem;color:var(--text-muted);font-weight:700;" id="stockHistCount">0 catatan</span>
+      </div>
+      <div id="stockHistoryList" class="record-list"></div>
     </div>
 
     <!-- ==================== VIEW 2: PENGELUARAN ==================== -->
@@ -1899,8 +2015,14 @@
           Menyalin <strong>seluruh isi aplikasi</strong> (daftar pelanggan, harga, modal, pengeluaran, dan riwayat laporan) menjadi 1 file cadangan di HP. Simpan file tersebut ke <strong>Google Drive</strong> atau kirim ke <strong>WhatsApp sendiri</strong> sebulan sekali supaya data selalu aman.
         </p>
         <button type="button" id="btnBackupData" class="btn-setting-action btn-setting-backup">
-          <span>📥</span><span>Simpan File Cadangan</span>
+          <span>📥</span><span>Simpan Cadangan (.json)</span>
         </button>
+        <button type="button" id="btnExportExcel" class="btn-setting-action btn-setting-excel">
+          <span>📊</span><span>Export ke Excel (.xls)</span>
+        </button>
+        <p class="setting-note" style="margin-top:8px;margin-bottom:0;font-size:0.86rem;">
+          <strong>Perbedaannya:</strong> file <strong>.json</strong> dipakai untuk memulihkan data ke aplikasi (Restore), sedangkan file <strong>Excel (.xls)</strong> cocok untuk dibuka, dicetak, atau dicek di Microsoft Excel / Google Sheets.
+        </p>
         <div class="backup-meta" id="lastBackupLabel">Belum pernah mencadangkan data</div>
       </section>
 
@@ -1923,7 +2045,7 @@
   <div id="kasirMiniBar" class="kasir-mini-bar visible">
     <div class="kasir-mini-inner">
       <div class="sticky-totals">
-        <span class="sticky-label" id="stickySubLabel">0 jenis • 0 barang • Bulat 500</span>
+        <span class="sticky-label" id="stickySubLabel">0 jenis • 0 barang</span>
         <span class="sticky-main" id="stickyTotal">Rp 0</span>
         <span class="sticky-profit" id="stickyProfit">Untung: Rp 0</span>
       </div>
@@ -1937,6 +2059,10 @@
       <button type="button" class="nav-item active" data-tab="kasir">
         <span class="nav-icon">👥</span>
         <span class="nav-label">Pelanggan</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="stok">
+        <span class="nav-icon">📦</span>
+        <span class="nav-label">Stok</span>
       </button>
       <button type="button" class="nav-item" data-tab="pengeluaran">
         <span class="nav-icon">💸</span>
@@ -2128,6 +2254,66 @@
     </div>
   </div>
 
+  <!-- Modal Catat Keluar / Masuk Barang -->
+  <div id="modalStockMove" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalStockMoveTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalStockMoveTitle" class="modal-title">Catat Barang</h3>
+        <button type="button" class="btn-close" data-close="modalStockMove" aria-label="Tutup">×</button>
+      </div>
+      <form id="formStockMove">
+        <div class="mode-toggle" role="group" aria-label="Jenis mutasi">
+          <button type="button" id="btnStockTypeIn" class="mode-btn active">➕ Barang Masuk</button>
+          <button type="button" id="btnStockTypeOut" class="mode-btn">➖ Barang Keluar</button>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="inputStockItemName">Barang</label>
+          <input type="text" id="inputStockItemName" class="form-input" readonly style="background:var(--surface-soft);">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="inputStockMoveQty">Jumlah</label>
+          <input type="text" id="inputStockMoveQty" class="form-input" inputmode="numeric" placeholder="Contoh: 10" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="inputStockMoveDate">Tanggal</label>
+          <input type="date" id="inputStockMoveDate" class="form-input" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="inputStockMoveNote">Keterangan (Opsional)</label>
+          <input type="text" id="inputStockMoveNote" class="form-input" placeholder="Contoh: Kulakan agen / galon bocor">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" data-close="modalStockMove">Batal</button>
+          <button type="submit" id="btnSaveStockMove" class="btn-save" style="background:var(--green);">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Tambah Jenis Barang Stok -->
+  <div id="modalAddStockItem" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalAddStockItemTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalAddStockItemTitle" class="modal-title">Tambah Barang Stok</h3>
+        <button type="button" class="btn-close" data-close="modalAddStockItem" aria-label="Tutup">×</button>
+      </div>
+      <form id="formAddStockItem">
+        <div class="form-group">
+          <label class="form-label" for="inputNewStockName">Nama Barang</label>
+          <input type="text" id="inputNewStockName" class="form-input" placeholder="Contoh: Galon Kosong / Tutup" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="inputNewStockQty">Stok Awal</label>
+          <input type="text" id="inputNewStockQty" class="form-input" inputmode="numeric" placeholder="0">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" data-close="modalAddStockItem">Batal</button>
+          <button type="submit" class="btn-save">Tambah Barang</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Modal Konfirmasi -->
   <div id="modalConfirm" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalConfirmTitle">
     <div class="modal">
@@ -2209,6 +2395,16 @@
       return `${y}-${m}`;
     }
 
+    function createDefaultStockItems() {
+      return [
+        { id: 'st-isi-ulang', nama: 'Isi Ulang', qty: 0 },
+        { id: 'st-aqua', nama: 'Aqua', qty: 0 },
+        { id: 'st-cleo', nama: 'Cleo', qty: 0 },
+        { id: 'st-club', nama: 'Club', qty: 0 },
+        { id: 'st-lpg', nama: 'LPG', qty: 0 }
+      ];
+    }
+
     function createDefaultProducts() {
       return [
         { id: 'p-isi-ulang', nama: 'Isi Ulang', harga: 2200, modalExpr: '585000/440', modal: 585000 / 440, terjual: 0 },
@@ -2233,13 +2429,18 @@
         ],
         salesHistory: [],
         expenses: [],
-        debtHistory: []
+        debtHistory: [],
+        stockItems: createDefaultStockItems(),
+        stockHistory: []
       };
     }
 
     let state = loadState();
     let activeTab = 'kasir';         // 'kasir' | 'pengeluaran' | 'laporan'
     let expFilter = 'today';         // 'today' | 'month' | 'all'
+    let stockFilter = 'today';       // 'today' | 'month' | 'all'
+    let activeStockItemId = null;
+    let activeStockMoveType = 'in';  // 'in' | 'out'
     let reportMode = 'daily';        // 'daily' | 'monthly'
     let reportDate = getTodayISO();
     let reportMonth = getCurrentMonthISO();
@@ -2260,6 +2461,8 @@
         if (!Array.isArray(parsed.salesHistory)) parsed.salesHistory = [];
         if (!Array.isArray(parsed.expenses)) parsed.expenses = [];
         if (!Array.isArray(parsed.debtHistory)) parsed.debtHistory = [];
+        if (!Array.isArray(parsed.stockItems) || parsed.stockItems.length === 0) parsed.stockItems = createDefaultStockItems();
+        if (!Array.isArray(parsed.stockHistory)) parsed.stockHistory = [];
         parsed.customers.forEach(c => { if (!Number.isFinite(Number(c.utang))) c.utang = 0; });
         return parsed;
       } catch (e) {
@@ -2433,6 +2636,7 @@
       });
 
       document.getElementById('viewKasir').classList.toggle('active', tab === 'kasir');
+      document.getElementById('viewStok').classList.toggle('active', tab === 'stok');
       document.getElementById('viewPengeluaran').classList.toggle('active', tab === 'pengeluaran');
       document.getElementById('viewLaporan').classList.toggle('active', tab === 'laporan');
       document.getElementById('viewSetting').classList.toggle('active', tab === 'setting');
@@ -2449,6 +2653,11 @@
         subEl.textContent = 'Air Galon & LPG • Tersimpan di HP';
         document.body.style.paddingBottom = '148px';
         renderKasir();
+      } else if (tab === 'stok') {
+        titleEl.textContent = 'Keluar Masuk Barang';
+        subEl.textContent = 'Pantau stok & rekapan harian';
+        document.body.style.paddingBottom = '96px';
+        renderStock();
       } else if (tab === 'pengeluaran') {
         titleEl.textContent = 'Catat Pengeluaran';
         subEl.textContent = 'Biaya harian & operasional usaha';
@@ -2559,15 +2768,14 @@
       const calc = calculateCustomer(customer);
 
       document.getElementById('sumGrandTotal').textContent = formatRp(calc.grandTotal);
-      document.getElementById('sumGrandTotalRound').textContent = formatRp(calc.grandTotalRound);
       document.getElementById('sumTotalModal').textContent = formatRp(calc.totalModal);
       document.getElementById('sumNetProfit').textContent = formatRp(calc.keuntunganBersih);
 
       const activeItems = calc.rincian.filter(i => i.terjual > 0);
       const zeroItems = calc.rincian.filter(i => i.terjual === 0);
 
-      document.getElementById('stickySubLabel').textContent = `${activeItems.length} jenis • ${calc.totalQty} barang • Bulat 500`;
-      document.getElementById('stickyTotal').textContent = formatRp(calc.grandTotalRound);
+      document.getElementById('stickySubLabel').textContent = `${activeItems.length} jenis • ${calc.totalQty} barang`;
+      document.getElementById('stickyTotal').textContent = formatRp(calc.grandTotal);
       document.getElementById('stickyProfit').textContent = 'Untung: ' + formatRp(calc.keuntunganBersih);
 
       const checkEl = document.getElementById('summaryItemCheck');
@@ -2593,16 +2801,12 @@
         checkEl.innerHTML = checkHtml;
       }
 
-      const isRound = state.payBaseMode === 'round';
-      document.getElementById('btnBaseRound').classList.toggle('active', isRound);
-      document.getElementById('btnBaseExact').classList.toggle('active', !isRound);
-
       const inputBayar = document.getElementById('inputBayar');
       if (document.activeElement !== inputBayar) {
         inputBayar.value = formatNumberInput(customer.hargaBayar || 0);
       }
 
-      const tagihan = isRound ? calc.grandTotalRound : calc.grandTotal;
+      const tagihan = calc.grandTotal;
       const bayar = Number(customer.hargaBayar) || 0;
       const selisih = bayar - tagihan;
       const box = document.getElementById('changeBox');
@@ -2904,7 +3108,7 @@
         <td class="num" style="color:var(--green);font-weight:700;">${formatRp(item.keuntungan)}</td>
       </tr>`).join('');
 
-      const tagihan = state.payBaseMode === 'round' ? calc.grandTotalRound : calc.grandTotal;
+      const tagihan = calc.grandTotal;
       const bayar = Number(customer.hargaBayar) || 0;
       let extraPay = '';
       if (bayar > 0) {
@@ -2915,7 +3119,6 @@
 
       document.getElementById('detailSummaryBox').innerHTML = `
         <div><span>Pendapatan Kotor (Total)</span><strong>${formatRp(calc.grandTotal)}</strong></div>
-        <div><span>Pendapatan Kotor (Bulat 500)</span><strong style="color:var(--primary);">${formatRp(calc.grandTotalRound)}</strong></div>
         <div><span>Total Modal</span><strong>${formatRp(calc.totalModal)}</strong></div>
         ${extraPay}
         <div class="profit-line"><span>Untung Bersih</span><span>${formatRp(calc.keuntunganBersih)}</span></div>
@@ -2930,7 +3133,7 @@
         showToast('Isi jumlah terjual dulu sebelum menyimpan');
         return;
       }
-      const tagihanNow = state.payBaseMode === 'round' ? calc.grandTotalRound : calc.grandTotal;
+      const tagihanNow = calc.grandTotal;
       const defaultPaid = (Number(customer.hargaBayar) || 0) > 0 ? Number(customer.hargaBayar) : tagihanNow;
       document.getElementById('inputTxPaid').value = formatNumberInput(defaultPaid);
       document.getElementById('inputTxDate').value = getTodayISO();
@@ -2940,7 +3143,6 @@
         <div><span>Pelanggan</span><strong>${escapeHtml(customer.nama)}</strong></div>
         <div><span>Total Barang Terjual</span><strong>${calc.totalQty}</strong></div>
         <div><span>Pendapatan Kotor</span><strong>${formatRp(calc.grandTotal)}</strong></div>
-        <div><span>Pendapatan (Bulat 500)</span><strong style="color:var(--primary);">${formatRp(calc.grandTotalRound)}</strong></div>
         <div><span>Total Modal</span><strong>${formatRp(calc.totalModal)}</strong></div>
         <div class="profit-line"><span>Untung Bersih</span><span>${formatRp(calc.keuntunganBersih)}</span></div>
       `;
@@ -2964,11 +3166,10 @@
       }
       lines.push('----------------------------------------');
       lines.push(`Pendapatan Kotor (Total) : ${formatRp(calc.grandTotal)}`);
-      lines.push(`Pendapatan Kotor (Bulat) : ${formatRp(calc.grandTotalRound)}`);
       lines.push(`Total Modal              : ${formatRp(calc.totalModal)}`);
       lines.push(`Untung Bersih            : ${formatRp(calc.keuntunganBersih)}`);
       if ((customer.hargaBayar || 0) > 0) {
-        const tagihan = state.payBaseMode === 'round' ? calc.grandTotalRound : calc.grandTotal;
+        const tagihan = calc.grandTotal;
         const k = customer.hargaBayar - tagihan;
         lines.push(`Uang Bayar               : ${formatRp(customer.hargaBayar)}`);
         lines.push(`${k >= 0 ? 'Uang Kembalian' : 'Uang Kurang'}           : ${formatRp(Math.abs(k))}`);
@@ -3237,18 +3438,6 @@
     });
 
     // Payment controls
-    document.getElementById('btnBaseRound').addEventListener('click', () => {
-      state.payBaseMode = 'round';
-      saveState();
-      renderSummaryAndPayment();
-    });
-
-    document.getElementById('btnBaseExact').addEventListener('click', () => {
-      state.payBaseMode = 'exact';
-      saveState();
-      renderSummaryAndPayment();
-    });
-
     document.getElementById('inputBayar').addEventListener('input', (e) => {
       const customer = getActiveCustomer();
       const val = parseDigits(e.target.value);
@@ -3264,7 +3453,7 @@
         const calc = calculateCustomer(customer);
         const type = btn.dataset.quick;
         if (type === 'exact') {
-          customer.hargaBayar = state.payBaseMode === 'round' ? calc.grandTotalRound : calc.grandTotal;
+          customer.hargaBayar = calc.grandTotal;
         } else if (type === 'clear') {
           customer.hargaBayar = 0;
         } else {
@@ -3291,7 +3480,7 @@
       }
       const dateVal = document.getElementById('inputTxDate').value || getTodayISO();
       const resetAfter = document.getElementById('chkResetAfterSave').checked;
-      const tagihan = state.payBaseMode === 'round' ? calc.grandTotalRound : calc.grandTotal;
+      const tagihan = calc.grandTotal;
       const inputPaidRaw = parseDigits(document.getElementById('inputTxPaid').value);
       const effectivePaid = Math.min(tagihan, Math.max(0, inputPaidRaw));
       const debtAdded = Math.max(0, tagihan - effectivePaid);
@@ -3318,6 +3507,27 @@
           terjual: i.terjual,
           subtotal: i.subtotal
         }))
+      });
+
+      // Otomatis catat sebagai Barang Keluar di stok
+      calc.rincian.filter(i => i.terjual > 0).forEach((soldItem, idx) => {
+        let stItem = state.stockItems.find(s => s.nama.trim().toLowerCase() === soldItem.nama.trim().toLowerCase());
+        if (!stItem) {
+          stItem = { id: 'st-' + Date.now() + '-' + idx, nama: soldItem.nama, qty: 0 };
+          state.stockItems.push(stItem);
+        }
+        stItem.qty = (Number(stItem.qty) || 0) - soldItem.terjual;
+        state.stockHistory.push({
+          id: 'sm-' + Date.now() + '-' + idx,
+          itemId: stItem.id,
+          itemName: stItem.nama,
+          type: 'out',
+          qty: soldItem.terjual,
+          date: dateVal,
+          time: timeNow,
+          createdAt: Date.now() + idx,
+          note: `Terjual ke ${customer.nama}`
+        });
       });
 
       if (debtAdded > 0) {
@@ -3569,6 +3779,8 @@
           if (!Array.isArray(candidate.salesHistory)) candidate.salesHistory = [];
           if (!Array.isArray(candidate.expenses)) candidate.expenses = [];
           if (!Array.isArray(candidate.debtHistory)) candidate.debtHistory = [];
+          if (!Array.isArray(candidate.stockItems) || candidate.stockItems.length === 0) candidate.stockItems = createDefaultStockItems();
+          if (!Array.isArray(candidate.stockHistory)) candidate.stockHistory = [];
           candidate.customers.forEach(c => { if (!Number.isFinite(Number(c.utang))) c.utang = 0; });
           if (!candidate.activeCustomerId) candidate.activeCustomerId = candidate.customers[0].id;
           if (!candidate.payBaseMode) candidate.payBaseMode = 'round';
@@ -3591,11 +3803,329 @@
       reader.readAsText(file);
     });
 
-    // ==================== BUKU UTANG (PIUTANG) ====================
+    // ==================== STOK (KELUAR MASUK BARANG) ====================
+    function renderStock() {
+      const today = getTodayISO();
+      const thisMonth = getCurrentMonthISO();
+
+      document.querySelectorAll('[data-stock-filter]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.stockFilter === stockFilter);
+      });
+
+      let hist = [...(state.stockHistory || [])];
+      let periodLabel = 'Hari Ini';
+      if (stockFilter === 'today') {
+        hist = hist.filter(h => h.date === today);
+        periodLabel = 'Hari Ini';
+      } else if (stockFilter === 'month') {
+        hist = hist.filter(h => (h.date || '').startsWith(thisMonth));
+        periodLabel = 'Bulan Ini';
+      } else {
+        periodLabel = 'Semua';
+      }
+
+      const totalIn = hist.filter(h => h.type === 'in').reduce((s, h) => s + (Number(h.qty) || 0), 0);
+      const totalOut = hist.filter(h => h.type === 'out').reduce((s, h) => s + (Number(h.qty) || 0), 0);
+      document.getElementById('stockStatInLabel').textContent = 'Masuk ' + periodLabel;
+      document.getElementById('stockStatOutLabel').textContent = 'Keluar ' + periodLabel;
+      document.getElementById('stockTotalIn').textContent = totalIn;
+      document.getElementById('stockTotalOut').textContent = totalOut;
+
+      const listEl = document.getElementById('stockItemList');
+      listEl.innerHTML = (state.stockItems || []).map(item => {
+        const qty = Number(item.qty) || 0;
+        const low = qty <= 0;
+        return `<div class="stock-card ${low ? 'low' : ''}">
+          <div>
+            <h3 class="stock-name">${getProductIcon(item.nama)} ${escapeHtml(item.nama)}</h3>
+            <div class="stock-qty">${qty} <span style="font-size:0.84rem;font-weight:700;color:var(--text-muted);">stok</span></div>
+          </div>
+          <div class="stock-btns">
+            <button type="button" class="btn-stock-in" data-stock-move="in" data-stock-id="${escapeHtml(item.id)}">+ Masuk</button>
+            <button type="button" class="btn-stock-out" data-stock-move="out" data-stock-id="${escapeHtml(item.id)}">− Keluar</button>
+          </div>
+        </div>`;
+      }).join('');
+
+      // Rekap table per barang
+      const recapBody = document.getElementById('stockRecapTableBody');
+      recapBody.innerHTML = (state.stockItems || []).map(item => {
+        const mIn = hist.filter(h => h.itemId === item.id && h.type === 'in').reduce((s, h) => s + (Number(h.qty) || 0), 0);
+        const mOut = hist.filter(h => h.itemId === item.id && h.type === 'out').reduce((s, h) => s + (Number(h.qty) || 0), 0);
+        const sisa = Number(item.qty) || 0;
+        return `<tr>
+          <td><strong>${escapeHtml(item.nama)}</strong></td>
+          <td class="num" style="color:var(--green);font-weight:700;">+${mIn}</td>
+          <td class="num" style="color:var(--red);font-weight:700;">-${mOut}</td>
+          <td class="num" style="font-weight:900;color:${sisa < 0 ? 'var(--red)' : 'var(--text)'};">${sisa}</td>
+        </tr>`;
+      }).join('');
+
+      // Riwayat keluar masuk
+      const sortedHist = hist.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
+      document.getElementById('stockHistCount').textContent = sortedHist.length + ' catatan';
+      const histEl = document.getElementById('stockHistoryList');
+      if (sortedHist.length === 0) {
+        histEl.innerHTML = `<div class="empty-state">Belum ada catatan barang masuk atau keluar (${periodLabel.toLowerCase()}).</div>`;
+      } else {
+        histEl.innerHTML = sortedHist.map(h => {
+          const isIn = h.type === 'in';
+          return `<div class="record-card">
+            <div class="record-top">
+              <div>
+                <h3 class="record-title">${isIn ? '📥 Masuk' : '📤 Keluar'} • ${escapeHtml(h.itemName)}</h3>
+                <div class="record-meta">${formatDateShort(h.date)}${h.time ? ' • ' + escapeHtml(h.time) : ''}</div>
+              </div>
+              <div class="record-amount ${isIn ? 'green' : 'red'}">${isIn ? '+' : '-'}${h.qty}</div>
+            </div>
+            <div class="record-bottom">
+              <span>${escapeHtml(h.note || '-')}</span>
+              <button type="button" class="btn-outline danger" data-del-stock="${escapeHtml(h.id)}" style="min-height:36px;padding:4px 10px;font-size:0.84rem;">Hapus</button>
+            </div>
+          </div>`;
+        }).join('');
+      }
+    }
+
+    function setStockMoveType(type) {
+      activeStockMoveType = type;
+      document.getElementById('btnStockTypeIn').classList.toggle('active', type === 'in');
+      document.getElementById('btnStockTypeOut').classList.toggle('active', type === 'out');
+      const saveBtn = document.getElementById('btnSaveStockMove');
+      saveBtn.style.background = type === 'in' ? 'var(--green)' : 'var(--red)';
+      saveBtn.textContent = type === 'in' ? 'Simpan Masuk (+)' : 'Simpan Keluar (−)';
+    }
+
+    document.getElementById('btnStockTypeIn').addEventListener('click', () => setStockMoveType('in'));
+    document.getElementById('btnStockTypeOut').addEventListener('click', () => setStockMoveType('out'));
+
+    document.getElementById('stockItemList').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-stock-move]');
+      if (!btn) return;
+      activeStockItemId = btn.dataset.stockId;
+      const item = state.stockItems.find(s => s.id === activeStockItemId);
+      if (!item) return;
+      setStockMoveType(btn.dataset.stockMove);
+      document.getElementById('modalStockMoveTitle').textContent = 'Catat ' + item.nama;
+      document.getElementById('inputStockItemName').value = item.nama;
+      document.getElementById('inputStockMoveQty').value = '';
+      document.getElementById('inputStockMoveDate').value = getTodayISO();
+      document.getElementById('inputStockMoveNote').value = '';
+      openModal('modalStockMove');
+      setTimeout(() => document.getElementById('inputStockMoveQty').focus(), 80);
+    });
+
+    document.getElementById('formStockMove').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const item = state.stockItems.find(s => s.id === activeStockItemId);
+      if (!item) return;
+      const qty = parseDigits(document.getElementById('inputStockMoveQty').value);
+      if (qty <= 0) { showToast('Isi jumlah barang lebih dari 0'); return; }
+      const dateVal = document.getElementById('inputStockMoveDate').value || getTodayISO();
+      const note = document.getElementById('inputStockMoveNote').value.trim() || (activeStockMoveType === 'in' ? 'Kulakan / stok masuk' : 'Barang keluar manual');
+
+      item.qty = (Number(item.qty) || 0) + (activeStockMoveType === 'in' ? qty : -qty);
+      state.stockHistory.push({
+        id: 'sm-' + Date.now(),
+        itemId: item.id,
+        itemName: item.nama,
+        type: activeStockMoveType,
+        qty,
+        date: dateVal,
+        time: formatTimeNow(),
+        createdAt: Date.now(),
+        note
+      });
+
+      saveState();
+      closeModal('modalStockMove');
+      renderStock();
+      showToast(`${item.nama}: ${activeStockMoveType === 'in' ? '+' : '-'}${qty} dicatat`);
+    });
+
+    document.getElementById('btnAddStockItem').addEventListener('click', () => {
+      document.getElementById('inputNewStockName').value = '';
+      document.getElementById('inputNewStockQty').value = '0';
+      openModal('modalAddStockItem');
+      setTimeout(() => document.getElementById('inputNewStockName').focus(), 80);
+    });
+
+    document.getElementById('formAddStockItem').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nama = document.getElementById('inputNewStockName').value.trim();
+      const qty = parseDigits(document.getElementById('inputNewStockQty').value);
+      if (!nama) return;
+      const newId = 'st-' + Date.now();
+      state.stockItems.push({ id: newId, nama, qty });
+      if (qty > 0) {
+        state.stockHistory.push({
+          id: 'sm-' + Date.now(),
+          itemId: newId,
+          itemName: nama,
+          type: 'in',
+          qty,
+          date: getTodayISO(),
+          time: formatTimeNow(),
+          createdAt: Date.now(),
+          note: 'Stok awal'
+        });
+      }
+      saveState();
+      closeModal('modalAddStockItem');
+      renderStock();
+      showToast(`Barang "${nama}" ditambahkan`);
+    });
+
+    document.querySelectorAll('[data-stock-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        stockFilter = btn.dataset.stockFilter;
+        renderStock();
+      });
+    });
+
+    document.getElementById('stockHistoryList').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-del-stock]');
+      if (!btn) return;
+      const id = btn.dataset.delStock;
+      const rec = state.stockHistory.find(h => h.id === id);
+      if (!rec) return;
+      askConfirm('Hapus Catatan Stok', `Hapus catatan ${rec.type === 'in' ? 'masuk' : 'keluar'} "${rec.itemName}" (${rec.qty})? Jumlah stok akan dikembalikan otomatis.`, () => {
+        const item = state.stockItems.find(s => s.id === rec.itemId);
+        if (item) {
+          item.qty = (Number(item.qty) || 0) - (rec.type === 'in' ? Number(rec.qty) : -Number(rec.qty));
+        }
+        state.stockHistory = state.stockHistory.filter(h => h.id !== id);
+        saveState();
+        renderStock();
+        showToast('Catatan stok dihapus');
+      });
+    });
+
+    document.getElementById('btnCopyStockReport').addEventListener('click', () => {
+      const today = getTodayISO();
+      const thisMonth = getCurrentMonthISO();
+      let hist = [...(state.stockHistory || [])];
+      let title = 'REKAP STOK HARI INI';
+      if (stockFilter === 'today') hist = hist.filter(h => h.date === today);
+      else if (stockFilter === 'month') { hist = hist.filter(h => (h.date || '').startsWith(thisMonth)); title = 'REKAP STOK BULAN INI'; }
+      else title = 'REKAP STOK SEMUA';
+
+      const lines = [title, '----------------------------------------'];
+      (state.stockItems || []).forEach(item => {
+        const mIn = hist.filter(h => h.itemId === item.id && h.type === 'in').reduce((s, h) => s + (Number(h.qty) || 0), 0);
+        const mOut = hist.filter(h => h.itemId === item.id && h.type === 'out').reduce((s, h) => s + (Number(h.qty) || 0), 0);
+        lines.push(`${item.nama}: Masuk +${mIn} | Keluar -${mOut} | Sisa ${item.qty}`);
+      });
+      copyText(lines.join('\n'), 'Rekap stok berhasil disalin');
+    });
+
+    // ==================== EXPORT KE EXCEL (.xls SpreadsheetML, 100% OFFLINE) ====================
+    function xmlEsc(v) {
+      return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function xmlRow(cells) {
+      return '<Row>' + cells.map(c => {
+        const isNum = typeof c === 'number' && Number.isFinite(c);
+        const t = isNum ? 'Number' : 'String';
+        return `<Cell><Data ss:Type="${t}">${isNum ? c : xmlEsc(c)}</Data></Cell>`;
+      }).join('') + '</Row>';
+    }
+
+    function xmlSheet(name, headers, rows) {
+      const safeName = xmlEsc(name.slice(0, 31));
+      return `<Worksheet ss:Name="${safeName}"><Table>` +
+        xmlRow(headers) +
+        rows.map(r => xmlRow(r)).join('') +
+        `</Table></Worksheet>`;
+    }
+
+    document.getElementById('btnExportExcel').addEventListener('click', () => {
+      try {
+        const txRows = (state.salesHistory || []).map(t => {
+          const itemStr = (t.items || []).map(i => `${i.nama} (${i.terjual})`).join(', ');
+          const paid = t.paidAmount !== undefined ? Number(t.paidAmount) : Number(t.grandTotal) || 0;
+          const debtAdd = Number(t.debtAdded) || 0;
+          return [
+            t.date || '', t.time || '', t.customerName || '', itemStr,
+            Math.round(Number(t.grandTotal) || 0),
+            Math.round(Number(t.totalModal) || 0),
+            Math.round(Number(t.profit) || 0),
+            Math.round(paid),
+            Math.round(debtAdd)
+          ];
+        });
+
+        const expRows = (state.expenses || []).map(e => [
+          e.date || '', e.time || '', e.note || '', Math.round(Number(e.amount) || 0)
+        ]);
+
+        const debtRows = (state.debtHistory || []).map(d => [
+          d.date || '', d.time || '', d.customerName || '',
+          d.type === 'tambah' ? 'Tambah Utang' : 'Bayar Utang',
+          Math.round(Number(d.amount) || 0),
+          Math.round(Number(d.saldoAfter) || 0),
+          d.note || ''
+        ]);
+
+        const custDebtRows = (state.customers || []).map(c => [
+          c.nama || '', Math.round(Math.max(0, Number(c.utang) || 0))
+        ]);
+
+        const stockRows = (state.stockHistory || []).map(s => [
+          s.date || '', s.time || '', s.itemName || '',
+          s.type === 'in' ? 'Masuk' : 'Keluar',
+          Number(s.qty) || 0,
+          s.note || ''
+        ]);
+
+        const stockBalRows = (state.stockItems || []).map(s => [
+          s.nama || '', Number(s.qty) || 0
+        ]);
+
+        const priceRows = [];
+        (state.customers || []).forEach(c => {
+          (c.produk || []).forEach(p => {
+            priceRows.push([c.nama || '', p.nama || '', Math.round(Number(p.harga) || 0), Math.round(Number(p.modal) || 0)]);
+          });
+        });
+
+        const workbookXml = `<?xml version="1.0" encoding="UTF-8"?>` +
+          `<?mso-application progid="Excel.Sheet"?>` +
+          `<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">` +
+          xmlSheet('Transaksi', ['Tanggal', 'Jam', 'Pelanggan', 'Item Terjual', 'Total Jual', 'Total Modal', 'Untung Bersih', 'Dibayar', 'Masuk Utang'], txRows) +
+          xmlSheet('Pengeluaran', ['Tanggal', 'Jam', 'Keterangan', 'Jumlah'], expRows) +
+          xmlSheet('Saldo Utang', ['Pelanggan', 'Sisa Utang'], custDebtRows) +
+          xmlSheet('Riwayat Utang', ['Tanggal', 'Jam', 'Pelanggan', 'Jenis', 'Jumlah', 'Sisa Saldo', 'Catatan'], debtRows) +
+          xmlSheet('Stok Saat Ini', ['Barang', 'Stok Akhir'], stockBalRows) +
+          xmlSheet('Riwayat Stok', ['Tanggal', 'Jam', 'Barang', 'Jenis', 'Jumlah', 'Keterangan'], stockRows) +
+          xmlSheet('Daftar Harga', ['Pelanggan', 'Produk', 'Harga Jual', 'Modal Satuan'], priceRows) +
+          `</Workbook>`;
+
+        const blob = new Blob([workbookXml], { type: 'application/vnd.ms-excel;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `laporan-penjualan-${getTodayISO()}.xls`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('File Excel (.xls) berhasil disimpan');
+      } catch (e) {
+        showToast('Gagal membuat file Excel');
+      }
+    });
+
+    // ==================== BUKU UTANG (PIUTANG) ==================== 
     function updateTxDebtPreview() {
       const customer = getActiveCustomer();
       const calc = calculateCustomer(customer);
-      const tagihan = state.payBaseMode === 'round' ? calc.grandTotalRound : calc.grandTotal;
+      const tagihan = calc.grandTotal;
       const dibayar = parseDigits(document.getElementById('inputTxPaid').value);
       const box = document.getElementById('txDebtPreview');
       if (!box) return;
@@ -3622,7 +4152,7 @@
     document.getElementById('btnTxPayFull').addEventListener('click', () => {
       const customer = getActiveCustomer();
       const calc = calculateCustomer(customer);
-      const tagihan = state.payBaseMode === 'round' ? calc.grandTotalRound : calc.grandTotal;
+      const tagihan = calc.grandTotal;
       document.getElementById('inputTxPaid').value = formatNumberInput(tagihan);
       updateTxDebtPreview();
     });
