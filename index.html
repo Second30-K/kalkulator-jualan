@@ -253,21 +253,49 @@
     .product-list {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 9px;
     }
 
     .product-card {
-      background: var(--surface);
-      border-radius: var(--radius);
-      padding: 14px;
-      border: 2px solid var(--border-light);
-      box-shadow: var(--shadow);
-      transition: border-color 0.15s;
+      background: #f8fafc;
+      border-radius: 14px;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border-light);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
     }
 
     .product-card.has-qty {
-      border-color: #38bdf8;
-      background: #fcfeff;
+      border: 2.5px solid #16a34a;
+      background: #ffffff;
+      box-shadow: 0 3px 10px rgba(22, 163, 74, 0.14);
+    }
+
+    .product-card.pulse-highlight {
+      border: 2.5px solid #d97706 !important;
+      background: #fffbeb !important;
+      box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.25) !important;
+    }
+
+    .product-card:not(.has-qty) .product-breakdown {
+      display: none;
+    }
+
+    .qty-badge {
+      display: none;
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid var(--green-border);
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .product-card.has-qty .qty-badge {
+      display: inline-block;
     }
 
     .product-top {
@@ -284,21 +312,22 @@
 
     .product-name {
       margin: 0;
-      font-size: 1.25rem;
+      font-size: 1.16rem;
       font-weight: 800;
       color: var(--text);
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 6px;
       word-break: break-word;
     }
 
     .product-prices {
-      margin-top: 6px;
+      margin-top: 3px;
       display: flex;
       flex-wrap: wrap;
-      gap: 6px 12px;
-      font-size: 0.95rem;
+      gap: 4px 10px;
+      font-size: 0.9rem;
       color: var(--text-muted);
     }
 
@@ -326,15 +355,84 @@
 
     /* Quantity stepper */
     .qty-row {
-      margin-top: 12px;
+      margin-top: 8px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      background: var(--surface-soft);
+      gap: 10px;
+      background: #ffffff;
       border: 1px solid var(--border-light);
-      border-radius: 14px;
-      padding: 8px 10px;
+      border-radius: 12px;
+      padding: 5px 8px;
+    }
+
+    /* Checklist box in Summary */
+    .summary-check-box {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border-light);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 0.94rem;
+    }
+
+    .check-heading {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .check-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 0;
+      font-weight: 700;
+      color: var(--text);
+      border-bottom: 1px dashed var(--border-light);
+    }
+
+    .check-item-row:last-child {
+      border-bottom: none;
+    }
+
+    .missing-wrap {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .missing-label {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--amber);
+      margin-bottom: 6px;
+    }
+
+    .missing-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .missing-chip {
+      min-height: 36px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1.5px solid #fcd34d;
+      background: #fef3c7;
+      color: #92400e;
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .missing-chip:active {
+      background: #fde68a;
     }
 
     .qty-label {
@@ -1421,6 +1519,7 @@
 
       <section class="summary-card" aria-label="Ringkasan Total">
         <h2 class="section-title" style="margin-bottom:8px;">Ringkasan Hitungan</h2>
+        <div id="summaryItemCheck" class="summary-check-box"></div>
         <div class="summary-row">
           <span class="summary-label">Pendapatan Kotor (Total)</span>
           <span class="summary-value" id="sumGrandTotal">Rp 0</span>
@@ -1712,7 +1811,7 @@
   <div id="kasirMiniBar" class="kasir-mini-bar visible">
     <div class="kasir-mini-inner">
       <div class="sticky-totals">
-        <span class="sticky-label">Total Bulat (500)</span>
+        <span class="sticky-label" id="stickySubLabel">0 jenis • 0 barang • Bulat 500</span>
         <span class="sticky-main" id="stickyTotal">Rp 0</span>
         <span class="sticky-profit" id="stickyProfit">Untung: Rp 0</span>
       </div>
@@ -2209,7 +2308,8 @@
       const calc = calculateCustomer(customer);
       const listEl = document.getElementById('productList');
 
-      document.getElementById('totalItemsLabel').textContent = calc.totalQty + ' terjual';
+      const jenisAktif = calc.rincian.filter(i => i.terjual > 0).length;
+      document.getElementById('totalItemsLabel').textContent = `${jenisAktif} jenis • ${calc.totalQty} terjual`;
 
       if (calc.rincian.length === 0) {
         listEl.innerHTML = `<div class="product-card" style="text-align:center;color:var(--text-muted);padding:24px;">
@@ -2224,7 +2324,7 @@
         return `<article class="product-card ${hasQty ? 'has-qty' : ''}" data-product-id="${escapeHtml(item.id)}">
           <div class="product-top">
             <div class="product-info">
-              <h3 class="product-name">${icon} ${escapeHtml(item.nama)}</h3>
+              <h3 class="product-name">${icon} ${escapeHtml(item.nama)} <span class="qty-badge">✓ ${item.terjual}</span></h3>
               <div class="product-prices">
                 <span class="price-pill">Jual: <strong>${formatRp(item.harga)}</strong></span>
                 <span class="price-pill">Modal: <strong>${formatRp(item.modal)}</strong></span>
@@ -2269,8 +2369,35 @@
       document.getElementById('sumTotalModal').textContent = formatRp(calc.totalModal);
       document.getElementById('sumNetProfit').textContent = formatRp(calc.keuntunganBersih);
 
+      const activeItems = calc.rincian.filter(i => i.terjual > 0);
+      const zeroItems = calc.rincian.filter(i => i.terjual === 0);
+
+      document.getElementById('stickySubLabel').textContent = `${activeItems.length} jenis • ${calc.totalQty} barang • Bulat 500`;
       document.getElementById('stickyTotal').textContent = formatRp(calc.grandTotalRound);
       document.getElementById('stickyProfit').textContent = 'Untung: ' + formatRp(calc.keuntunganBersih);
+
+      const checkEl = document.getElementById('summaryItemCheck');
+      if (checkEl) {
+        let checkHtml = '';
+        if (activeItems.length === 0) {
+          checkHtml += `<div style="color:var(--text-muted);font-weight:700;">Belum ada barang yang diisi jumlah terjualnya.</div>`;
+        } else {
+          checkHtml += `<div class="check-heading">Barang yang Dihitung (${activeItems.length} jenis):</div>`;
+          checkHtml += activeItems.map(i => `<div class="check-item-row">
+            <span>✅ ${escapeHtml(i.nama)} (${i.terjual}×)</span>
+            <span>${formatRp(i.subtotal)}</span>
+          </div>`).join('');
+        }
+        if (zeroItems.length > 0) {
+          checkHtml += `<div class="missing-wrap">
+            <div class="missing-label">Belum diisi (0) — ketuk untuk mengisi:</div>
+            <div class="missing-chips">
+              ${zeroItems.map(i => `<button type="button" class="missing-chip" data-jump-prod="${escapeHtml(i.id)}">+ ${escapeHtml(i.nama)}</button>`).join('')}
+            </div>
+          </div>`;
+        }
+        checkEl.innerHTML = checkHtml;
+      }
 
       const isRound = state.payBaseMode === 'round';
       document.getElementById('btnBaseRound').classList.toggle('active', isRound);
@@ -2325,12 +2452,15 @@
           stats[1].textContent = formatRp(item.modalTotal);
           stats[2].textContent = formatRp(item.keuntungan);
         }
+        const badge = card.querySelector('.qty-badge');
+        if (badge) badge.textContent = '✓ ' + item.terjual;
         const qtyInput = card.querySelector('.qty-input');
         if (qtyInput && document.activeElement !== qtyInput) {
           qtyInput.value = item.terjual;
         }
       }
-      document.getElementById('totalItemsLabel').textContent = calc.totalQty + ' terjual';
+      const jenisCount = calc.rincian.filter(i => i.terjual > 0).length;
+      document.getElementById('totalItemsLabel').textContent = `${jenisCount} jenis • ${calc.totalQty} terjual`;
       renderSummaryAndPayment();
     }
 
@@ -3217,6 +3347,18 @@
       };
       reader.onerror = () => showToast('Gagal membaca file');
       reader.readAsText(file);
+    });
+
+    // Jump from summary missing-chip to product card
+    document.getElementById('summaryItemCheck').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-jump-prod]');
+      if (!btn) return;
+      const prodId = btn.dataset.jumpProd;
+      const card = document.querySelector(`.product-card[data-product-id="${CSS.escape(prodId)}"]`);
+      if (!card) return;
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      card.classList.add('pulse-highlight');
+      setTimeout(() => card.classList.remove('pulse-highlight'), 1800);
     });
 
     // Confirm modal & close buttons
