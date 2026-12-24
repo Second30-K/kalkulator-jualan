@@ -335,6 +335,23 @@
       color: var(--text);
     }
 
+    .stock-pill {
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #bae6fd;
+      white-space: nowrap;
+    }
+
+    .stock-pill.empty {
+      background: var(--red-soft);
+      color: var(--red);
+      border-color: var(--red-border);
+    }
+
     .btn-edit-product {
       min-height: 44px;
       padding: 6px 12px;
@@ -2724,6 +2741,10 @@
       listEl.innerHTML = calc.rincian.map(item => {
         const hasQty = item.terjual > 0;
         const icon = getProductIcon(item.nama);
+        const stItem = (state.stockItems || []).find(s => s.nama.trim().toLowerCase() === item.nama.trim().toLowerCase());
+        const stockHtml = stItem
+          ? `<span class="stock-pill ${(Number(stItem.qty) || 0) <= 0 ? 'empty' : ''}">Stok: ${Number(stItem.qty) || 0}</span>`
+          : '';
         return `<article class="product-card ${hasQty ? 'has-qty' : ''}" data-product-id="${escapeHtml(item.id)}">
           <div class="product-top">
             <div class="product-info">
@@ -2731,6 +2752,7 @@
               <div class="product-prices">
                 <span class="price-pill">Jual: <strong>${formatRp(item.harga)}</strong></span>
                 <span class="price-pill">Modal: <strong>${formatRp(item.modal)}</strong></span>
+                ${stockHtml}
               </div>
             </div>
             <button type="button" class="btn-edit-product" data-action="edit" data-product-id="${escapeHtml(item.id)}">Ubah Harga</button>
