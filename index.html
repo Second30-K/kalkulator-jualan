@@ -1048,7 +1048,7 @@
       height: 100%;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
     }
 
     .nav-item {
@@ -1093,8 +1093,9 @@
     }
 
     .nav-label {
-      font-size: 0.86rem;
+      font-size: 0.78rem;
       font-weight: 800;
+      white-space: nowrap;
     }
 
     /* Modal */
@@ -1247,6 +1248,89 @@
       border-top: 1px dashed var(--border);
       margin-top: 4px;
       padding-top: 8px;
+    }
+
+    /* Setting page */
+    .setting-note {
+      margin: 6px 0 12px;
+      font-size: 0.94rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    .memory-track {
+      width: 100%;
+      height: 14px;
+      background: var(--border-light);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 8px;
+    }
+
+    .memory-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+      min-width: 4px;
+    }
+
+    .memory-fill.warn {
+      background: #d97706;
+    }
+
+    .memory-fill.danger {
+      background: var(--red);
+    }
+
+    .memory-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    .btn-setting-action {
+      width: 100%;
+      min-height: 52px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+    }
+
+    .btn-setting-backup {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-setting-backup:active {
+      background: var(--primary-hover);
+    }
+
+    .btn-setting-restore {
+      background: var(--green-soft);
+      color: var(--green);
+      border: 2px solid var(--green);
+    }
+
+    .btn-setting-restore:active {
+      background: #bbf7d0;
+    }
+
+    .backup-meta {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+      text-align: center;
+      font-weight: 600;
     }
 
     /* Toast */
@@ -1565,6 +1649,63 @@
         <div id="repMonthDateList" class="record-list"></div>
       </div>
     </div>
+
+    <!-- ==================== VIEW 4: PENGATURAN ==================== -->
+    <div id="viewSetting" class="view-panel">
+      <!-- Info Pemakaian Memori -->
+      <section class="card" aria-label="Info Pemakaian Memori">
+        <h2 class="section-title" style="margin-bottom:4px;">💾 Info Pemakaian Memori</h2>
+        <p class="setting-note">
+          Menunjukkan seberapa banyak ruang penyimpanan lokal browser HP (sekitar <strong>5 MB</strong>) yang sudah dipakai oleh data aplikasi. Penyimpanan ini bisa menampung ribuan transaksi teks, dan <strong>data lama tidak akan terhapus otomatis</strong>.
+        </p>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
+          <strong style="font-size:1.18rem;color:var(--text);" id="memUsedLabel">0 KB</strong>
+          <span style="font-size:0.9rem;color:var(--text-muted);font-weight:700;" id="memPctLabel">dari ±5 MB (0%)</span>
+        </div>
+        <div class="memory-track" aria-hidden="true">
+          <div id="memFillBar" class="memory-fill" style="width:2%;"></div>
+        </div>
+        <div class="memory-stats">
+          <div class="mini-stat">
+            <div class="mini-stat-label">Pelanggan</div>
+            <div class="mini-stat-val" id="memCountCust">0</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-stat-label">Transaksi</div>
+            <div class="mini-stat-val" id="memCountTx">0</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-stat-label">Pengeluaran</div>
+            <div class="mini-stat-val" id="memCountExp">0</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Backup -->
+      <section class="card" aria-label="Simpan Cadangan Backup">
+        <h2 class="section-title" style="margin-bottom:4px;">📤 Simpan Cadangan (Backup)</h2>
+        <p class="setting-note">
+          Menyalin <strong>seluruh isi aplikasi</strong> (daftar pelanggan, harga, modal, pengeluaran, dan riwayat laporan) menjadi 1 file cadangan di HP. Simpan file tersebut ke <strong>Google Drive</strong> atau kirim ke <strong>WhatsApp sendiri</strong> sebulan sekali supaya data selalu aman.
+        </p>
+        <button type="button" id="btnBackupData" class="btn-setting-action btn-setting-backup">
+          <span>📥</span><span>Simpan File Cadangan</span>
+        </button>
+        <div class="backup-meta" id="lastBackupLabel">Belum pernah mencadangkan data</div>
+      </section>
+
+      <!-- Restore -->
+      <section class="card" aria-label="Pulihkan Data Restore">
+        <h2 class="section-title" style="margin-bottom:4px;">♻️ Pulihkan Data (Restore)</h2>
+        <p class="setting-note">
+          Memasukkan kembali file cadangan (<code>.json</code>) ke dalam aplikasi agar semua data kembali persis seperti semula. Berguna saat <strong>ganti HP baru</strong>, tidak sengaja menghapus data Chrome, atau menyalin daftar harga ke HP lain.
+        </p>
+        <input type="file" id="inputRestoreFile" accept=".json,application/json" style="display:none;">
+        <button type="button" id="btnRestoreData" class="btn-setting-action btn-setting-restore">
+          <span>📂</span><span>Pilih File Cadangan</span>
+        </button>
+        <div class="backup-meta" style="color:var(--amber);">Aplikasi akan meminta konfirmasi dulu sebelum mengganti data saat ini.</div>
+      </section>
+    </div>
   </main>
 
   <!-- Bar Ringkas Kasir (di atas menu bawah) -->
@@ -1593,6 +1734,10 @@
       <button type="button" class="nav-item" data-tab="laporan">
         <span class="nav-icon">📊</span>
         <span class="nav-label">Laporan</span>
+      </button>
+      <button type="button" class="nav-item" data-tab="setting">
+        <span class="nav-icon">⚙️</span>
+        <span class="nav-label">Pengaturan</span>
       </button>
     </div>
   </nav>
@@ -2007,6 +2152,7 @@
       document.getElementById('viewKasir').classList.toggle('active', tab === 'kasir');
       document.getElementById('viewPengeluaran').classList.toggle('active', tab === 'pengeluaran');
       document.getElementById('viewLaporan').classList.toggle('active', tab === 'laporan');
+      document.getElementById('viewSetting').classList.toggle('active', tab === 'setting');
 
       const miniBar = document.getElementById('kasirMiniBar');
       miniBar.classList.toggle('visible', tab === 'kasir');
@@ -2025,11 +2171,16 @@
         subEl.textContent = 'Biaya harian & operasional usaha';
         document.body.style.paddingBottom = '96px';
         renderExpenses();
-      } else {
+      } else if (tab === 'laporan') {
         titleEl.textContent = 'Laporan Untung';
         subEl.textContent = 'Rekap harian & bulanan otomatis';
         document.body.style.paddingBottom = '96px';
         renderReports();
+      } else {
+        titleEl.textContent = 'Pengaturan';
+        subEl.textContent = 'Cadangkan, pulihkan & info memori';
+        document.body.style.paddingBottom = '96px';
+        renderSettings();
       }
       window.scrollTo({ top: 0, behavior: 'auto' });
     }
@@ -2951,6 +3102,121 @@
       reportDate = btn.dataset.jumpDate;
       reportMode = 'daily';
       renderReports();
+    });
+
+    // ==================== RENDER & ACTIONS: PENGATURAN ====================
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      const kb = bytes / 1024;
+      if (kb < 1024) return kb.toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' KB';
+      return (kb / 1024).toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' MB';
+    }
+
+    function renderSettings() {
+      const LIMIT_BYTES = 5 * 1024 * 1024; // 5 MB estimasi batas umum localStorage
+      let usedBytes = 0;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || '';
+        usedBytes = new Blob([raw]).size;
+      } catch (e) {
+        usedBytes = JSON.stringify(state).length;
+      }
+      const pct = Math.min(100, (usedBytes / LIMIT_BYTES) * 100);
+      const pctText = pct < 0.1 && usedBytes > 0 ? '<0,1%' : pct.toLocaleString('id-ID', { maximumFractionDigits: 1 }) + '%';
+
+      document.getElementById('memUsedLabel').textContent = formatBytes(usedBytes);
+      document.getElementById('memPctLabel').textContent = `dari ±5 MB (${pctText})`;
+
+      const fill = document.getElementById('memFillBar');
+      fill.style.width = Math.max(usedBytes > 0 ? 2 : 0, pct) + '%';
+      fill.classList.remove('warn', 'danger');
+      if (pct >= 80) fill.classList.add('danger');
+      else if (pct >= 50) fill.classList.add('warn');
+
+      document.getElementById('memCountCust').textContent = state.customers.length;
+      document.getElementById('memCountTx').textContent = state.salesHistory.length;
+      document.getElementById('memCountExp').textContent = state.expenses.length;
+
+      const lastLabel = document.getElementById('lastBackupLabel');
+      if (state.lastBackupAt) {
+        lastLabel.textContent = 'Cadangan terakhir: ' + state.lastBackupAt;
+      } else {
+        lastLabel.textContent = 'Belum pernah mencadangkan data';
+      }
+    }
+
+    document.getElementById('btnBackupData').addEventListener('click', () => {
+      const backupPayload = {
+        app: 'hitung-penjualan-offline',
+        version: 1,
+        exportedAt: getTodayISO() + ' ' + formatTimeNow(),
+        data: state
+      };
+      const fileName = `cadangan-hitung-penjualan-${getTodayISO()}.json`;
+      try {
+        const jsonStr = JSON.stringify(backupPayload, null, 2);
+        const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        state.lastBackupAt = formatDateShort(getTodayISO()) + ', ' + formatTimeNow();
+        saveState();
+        renderSettings();
+        showToast('File cadangan berhasil disimpan');
+      } catch (e) {
+        showToast('Gagal membuat file cadangan');
+      }
+    });
+
+    document.getElementById('btnRestoreData').addEventListener('click', () => {
+      const input = document.getElementById('inputRestoreFile');
+      input.value = '';
+      input.click();
+    });
+
+    document.getElementById('inputRestoreFile').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const candidate = parsed && parsed.data && Array.isArray(parsed.data.customers)
+            ? parsed.data
+            : (parsed && Array.isArray(parsed.customers) ? parsed : null);
+
+          if (!candidate || candidate.customers.length === 0) {
+            showToast('File cadangan tidak valid');
+            return;
+          }
+          if (!Array.isArray(candidate.salesHistory)) candidate.salesHistory = [];
+          if (!Array.isArray(candidate.expenses)) candidate.expenses = [];
+          if (!candidate.activeCustomerId) candidate.activeCustomerId = candidate.customers[0].id;
+          if (!candidate.payBaseMode) candidate.payBaseMode = 'round';
+
+          const infoMsg = `Pulihkan ${candidate.customers.length} pelanggan, ${candidate.salesHistory.length} transaksi, dan ${candidate.expenses.length} pengeluaran dari file ini? Data di layar saat ini akan diganti dengan isi file cadangan.`;
+          askConfirm('Pulihkan Data?', infoMsg, () => {
+            state = candidate;
+            saveState();
+            renderKasir();
+            renderExpenses();
+            renderReports();
+            renderSettings();
+            showToast('Semua data berhasil dipulihkan');
+          });
+        } catch (err) {
+          showToast('File tidak bisa dibaca (bukan JSON)');
+        }
+      };
+      reader.onerror = () => showToast('Gagal membaca file');
+      reader.readAsText(file);
     });
 
     // Confirm modal & close buttons
