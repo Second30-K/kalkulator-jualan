@@ -1629,9 +1629,6 @@
         <button type="button" id="btnReportDaily" class="mode-btn active">Laporan Harian</button>
         <button type="button" id="btnReportMonthly" class="mode-btn">Laporan Bulanan</button>
       </div>
-      <button type="button" id="btnReportSyncNow" class="btn-outline" style="width:100%;justify-content:center;margin-bottom:10px;display:none;min-height:46px;">
-        🔄 Muat Data Terbaru dari Google Sheets
-      </button>
 
       <!-- Daily Report -->
       <div id="reportDailySection">
@@ -1754,26 +1751,6 @@
 
     <!-- ==================== VIEW 4: PENGATURAN ==================== -->
     <div id="viewSetting" class="view-panel">
-      <!-- Sinkron Google Sheets (Bersama) -->
-      <section class="card" aria-label="Sinkron Google Sheets">
-        <h2 class="section-title" style="margin-bottom:4px;">☁️ Sinkron Google Sheets (Bersama)</h2>
-        <p class="setting-note">
-          Hubungkan aplikasi ke <strong>Google Sheets + Apps Script</strong> supaya data pelanggan, transaksi, dan pengeluaran bisa <strong>dipakai bersama di beberapa HP</strong>. Kosongkan jika hanya ingin dipakai sendiri di 1 HP.
-        </p>
-        <div class="form-group" style="margin-bottom:10px;">
-          <label class="form-label" for="inputSheetsUrl">Link Web App Apps Script (.../exec)</label>
-          <input type="url" id="inputSheetsUrl" class="form-input" placeholder="https://script.google.com/macros/s/.../exec" style="font-size:0.95rem;font-weight:600;">
-        </div>
-        <div class="action-grid" style="margin-top:0;">
-          <button type="button" id="btnSaveSheetsUrl" class="btn-primary-big" style="min-height:48px;font-size:0.95rem;">Simpan Link</button>
-          <button type="button" id="btnPullSheets" class="btn-outline" style="min-height:48px;justify-content:center;font-size:0.95rem;">🔄 Tarik Data</button>
-        </div>
-        <button type="button" id="btnPushAllSheets" class="btn-setting-action btn-setting-restore" style="margin-top:8px;min-height:46px;font-size:0.95rem;">
-          <span>⬆️</span><span>Kirim Semua Data HP ke Sheets</span>
-        </button>
-        <div class="backup-meta" id="sheetsSyncStatus">Belum terhubung ke Google Sheets</div>
-      </section>
-
       <!-- Info Pemakaian Memori -->
       <section class="card" aria-label="Info Pemakaian Memori">
         <h2 class="section-title" style="margin-bottom:4px;">💾 Info Pemakaian Memori</h2>
@@ -2694,7 +2671,6 @@
       document.getElementById('reportDailySection').style.display = isDaily ? 'block' : 'none';
       document.getElementById('reportMonthlySection').style.display = isDaily ? 'none' : 'block';
 
-      updateSheetsStatusUI();
       if (isDaily) {
         renderDailyReport();
       } else {
@@ -2884,7 +2860,6 @@
         saveState();
         renderKasir();
         showToast(`Pelanggan "${active.nama}" dihapus`);
-        if (getSheetsUrl()) postToSheets({ action: 'sync_customers', customers: state.customers }, true);
       });
     });
 
@@ -2920,7 +2895,6 @@
       saveState();
       renderKasir();
       closeModal('modalCustomer');
-      if (getSheetsUrl()) postToSheets({ action: 'sync_customers', customers: state.customers }, true);
     });
 
     // Products
@@ -3030,7 +3004,6 @@
       saveState();
       renderKasir();
       closeModal('modalProduct');
-      if (getSheetsUrl()) postToSheets({ action: 'sync_customers', customers: state.customers }, true);
     });
 
     document.getElementById('btnDeleteProduct').addEventListener('click', () => {
@@ -3129,14 +3102,12 @@
         customer.hargaBayar = 0;
       }
 
-      const savedTx = state.salesHistory[state.salesHistory.length - 1];
       saveState();
       closeModal('modalSaveTx');
       reportDate = dateVal;
       reportMonth = dateVal.slice(0, 7);
       renderKasir();
       showToast(`Tersimpan ke laporan ${formatDateShort(dateVal)}`);
-      if (getSheetsUrl()) postToSheets({ action: 'add_tx', tx: savedTx }, true);
     });
 
     document.getElementById('btnResetQty').addEventListener('click', () => {
@@ -3174,22 +3145,20 @@
       if (!note) { showToast('Tulis keterangan pengeluaran'); return; }
       if (amount <= 0) { showToast('Isi jumlah pengeluaran'); return; }
 
-      const newExp = {
+      state.expenses.push({
         id: 'exp-' + Date.now(),
         date: dateVal,
         time: formatTimeNow(),
         createdAt: Date.now(),
         note,
         amount
-      };
-      state.expenses.push(newExp);
+      });
 
       document.getElementById('inputExpNote').value = '';
       document.getElementById('inputExpAmount').value = '';
       saveState();
       renderExpenses();
       showToast('Pengeluaran berhasil dicatat');
-      if (getSheetsUrl()) postToSheets({ action: 'add_exp', exp: newExp }, true);
     });
 
     document.querySelectorAll('[data-exp-filter]').forEach(btn => {
@@ -3210,7 +3179,6 @@
         saveState();
         renderExpenses();
         showToast('Pengeluaran dihapus');
-        if (getSheetsUrl()) postToSheets({ action: 'delete_exp', id }, true);
       });
     });
 
@@ -3255,7 +3223,6 @@
         saveState();
         renderDailyReport();
         showToast('Transaksi dihapus dari laporan');
-        if (getSheetsUrl()) postToSheets({ action: 'delete_tx', id }, true);
       });
     });
 
@@ -3267,126 +3234,7 @@
       renderReports();
     });
 
-    // ==================== SINKRON GOOGLE SHEETS ====================
-    function getSheetsUrl() {
-      const url = (state.sheetsUrl || '').trim();
-      return url.startsWith('https://') ? url : '';
-    }
-
-    function updateSheetsStatusUI(msg) {
-      const el = document.getElementById('sheetsSyncStatus');
-      const repBtn = document.getElementById('btnReportSyncNow');
-      const url = getSheetsUrl();
-      if (repBtn) repBtn.style.display = url ? 'inline-flex' : 'none';
-      if (!el) return;
-      if (!url) {
-        el.textContent = 'Belum terhubung ke Google Sheets (mode lokal HP)';
-        el.style.color = 'var(--text-muted)';
-      } else if (msg) {
-        el.textContent = msg;
-        el.style.color = 'var(--green)';
-      } else if (state.lastSyncAt) {
-        el.textContent = 'Terhubung • Sinkron terakhir: ' + state.lastSyncAt;
-        el.style.color = 'var(--green)';
-      } else {
-        el.textContent = 'Link tersimpan • Tekan Tarik Data atau Kirim Data';
-        el.style.color = 'var(--primary)';
-      }
-    }
-
-    async function postToSheets(payload, silent) {
-      const url = getSheetsUrl();
-      if (!url) return false;
-      try {
-        // Pakai text/plain agar browser tidak memicu CORS preflight di Apps Script
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        if (data && data.ok) {
-          state.lastSyncAt = formatDateShort(getTodayISO()) + ', ' + formatTimeNow();
-          saveState();
-          updateSheetsStatusUI();
-          return true;
-        }
-        if (!silent) showToast('Gagal kirim ke Google Sheets');
-        return false;
-      } catch (err) {
-        if (!silent) showToast('Offline / gagal terhubung ke Google Sheets');
-        return false;
-      }
-    }
-
-    async function pullFromSheets() {
-      const url = getSheetsUrl();
-      if (!url) {
-        showToast('Masukkan link Apps Script dulu');
-        return;
-      }
-      updateSheetsStatusUI('Sedang mengambil data dari Google Sheets...');
-      try {
-        const res = await fetch(url, { method: 'GET' });
-        const data = await res.json();
-        if (!data || !data.ok) {
-          showToast('Gagal membaca data Google Sheets');
-          updateSheetsStatusUI('Gagal mengambil data (cek izin Web App)');
-          return;
-        }
-        if (Array.isArray(data.salesHistory)) state.salesHistory = data.salesHistory;
-        if (Array.isArray(data.expenses)) state.expenses = data.expenses;
-        if (Array.isArray(data.customers) && data.customers.length > 0) {
-          const prevActive = state.activeCustomerId;
-          state.customers = data.customers;
-          if (!state.customers.find(c => c.id === prevActive)) {
-            state.activeCustomerId = state.customers[0].id;
-          }
-        }
-        state.lastSyncAt = formatDateShort(getTodayISO()) + ', ' + formatTimeNow();
-        saveState();
-        renderKasir();
-        renderExpenses();
-        renderReports();
-        renderSettings();
-        showToast('Data berhasil disinkronkan dari Google Sheets');
-      } catch (err) {
-        showToast('Tidak bisa terhubung ke Google Sheets');
-        updateSheetsStatusUI('Gagal terhubung (cek internet / URL)');
-      }
-    }
-
-    document.getElementById('btnSaveSheetsUrl').addEventListener('click', () => {
-      const raw = document.getElementById('inputSheetsUrl').value.trim();
-      if (raw && !raw.startsWith('https://')) {
-        showToast('Link harus diawali https://');
-        return;
-      }
-      state.sheetsUrl = raw;
-      saveState();
-      updateSheetsStatusUI();
-      showToast(raw ? 'Link Google Sheets disimpan' : 'Sinkron Google Sheets dimatikan');
-    });
-
-    document.getElementById('btnPullSheets').addEventListener('click', pullFromSheets);
-    document.getElementById('btnReportSyncNow').addEventListener('click', pullFromSheets);
-
-    document.getElementById('btnPushAllSheets').addEventListener('click', async () => {
-      if (!getSheetsUrl()) {
-        showToast('Simpan link Apps Script dulu');
-        return;
-      }
-      updateSheetsStatusUI('Sedang mengirim semua data ke Google Sheets...');
-      const ok = await postToSheets({
-        action: 'push_all',
-        customers: state.customers,
-        salesHistory: state.salesHistory,
-        expenses: state.expenses
-      }, false);
-      if (ok) showToast('Semua data HP terkirim ke Google Sheets');
-    });
-
-    // ==================== RENDER & ACTIONS: PENGATURAN ==================== 
+    // ==================== RENDER & ACTIONS: PENGATURAN ====================
     function formatBytes(bytes) {
       if (bytes < 1024) return bytes + ' B';
       const kb = bytes / 1024;
@@ -3418,12 +3266,6 @@
       document.getElementById('memCountCust').textContent = state.customers.length;
       document.getElementById('memCountTx').textContent = state.salesHistory.length;
       document.getElementById('memCountExp').textContent = state.expenses.length;
-
-      const urlInput = document.getElementById('inputSheetsUrl');
-      if (urlInput && document.activeElement !== urlInput) {
-        urlInput.value = state.sheetsUrl || '';
-      }
-      updateSheetsStatusUI();
 
       const lastLabel = document.getElementById('lastBackupLabel');
       if (state.lastBackupAt) {
