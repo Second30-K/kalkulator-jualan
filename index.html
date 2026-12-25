@@ -608,6 +608,8 @@
       font-size: 1.15rem;
       color: var(--text);
       text-align: right;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .summary-row.highlight-round {
@@ -2009,12 +2011,15 @@
             <span class="summary-label">Pengeluaran Hari Ini</span>
             <span class="summary-value" style="color:var(--red);" id="repDayExpense">Rp 0</span>
           </div>
-          <div style="font-size:0.84rem;color:var(--text-muted);display:flex;justify-content:space-between;padding:0 0 8px;border-bottom:1px solid var(--border-light);" id="repDayExpSplit">
-            <span>Dari Modal/Laci: Rp 0</span>
-            <span>Dari Untung: Rp 0</span>
+          <div style="font-size:0.84rem;color:var(--text-muted);display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:0 0 8px;border-bottom:1px solid var(--border-light);" id="repDayExpSplit">
+            <span>Dari Modal/Laci: <strong style="white-space:nowrap;">Rp 0</strong></span>
+            <span>Dari Untung: <strong style="white-space:nowrap;">Rp 0</strong></span>
           </div>
           <div class="summary-row highlight-profit" id="repDayNetRow">
-            <span class="summary-label">Keuntungan Bersih</span>
+            <div style="min-width:0;">
+              <span class="summary-label" style="display:block;">Keuntungan Bersih</span>
+              <span style="display:block;font-size:0.74rem;font-weight:600;color:var(--text-muted);margin-top:2px;">Dikurangi pengeluaran dari Untung saja</span>
+            </div>
             <span class="summary-value" id="repDayNetProfit">Rp 0</span>
           </div>
           <div class="summary-row" style="margin-top:8px;border-top:1px dashed var(--border);padding-top:12px;">
@@ -2077,12 +2082,15 @@
             <span class="summary-label">Total Pengeluaran</span>
             <span class="summary-value" style="color:var(--red);" id="repMonthExpense">Rp 0</span>
           </div>
-          <div style="font-size:0.84rem;color:var(--text-muted);display:flex;justify-content:space-between;padding:0 0 8px;border-bottom:1px solid var(--border-light);" id="repMonthExpSplit">
-            <span>Dari Modal/Laci: Rp 0</span>
-            <span>Dari Untung: Rp 0</span>
+          <div style="font-size:0.84rem;color:var(--text-muted);display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:0 0 8px;border-bottom:1px solid var(--border-light);" id="repMonthExpSplit">
+            <span>Dari Modal/Laci: <strong style="white-space:nowrap;">Rp 0</strong></span>
+            <span>Dari Untung: <strong style="white-space:nowrap;">Rp 0</strong></span>
           </div>
           <div class="summary-row highlight-profit" id="repMonthNetRow">
-            <span class="summary-label">Untung Bersih Bulanan</span>
+            <div style="min-width:0;">
+              <span class="summary-label" style="display:block;">Untung Bersih Bulanan</span>
+              <span style="display:block;font-size:0.74rem;font-weight:600;color:var(--text-muted);margin-top:2px;">Dikurangi pengeluaran dari Untung saja</span>
+            </div>
             <span class="summary-value" id="repMonthNetProfit">Rp 0</span>
           </div>
           <div class="summary-row" style="margin-top:8px;border-top:1px dashed var(--border);padding-top:12px;">
@@ -3259,15 +3267,15 @@
       const modal = txs.reduce((s, t) => s + (Number(t.totalModal) || 0), 0);
       const grossProfit = txs.reduce((s, t) => s + (Number(t.profit) || 0), 0);
       const totalExp = exps.reduce((s, e) => s + (Number(e.amount) || 0), 0);
-      const netProfit = grossProfit - totalExp;
+      const expModalDay = exps.filter(e => (e.source || 'modal') === 'modal').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const expUntungDay = exps.filter(e => e.source === 'untung').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const netProfit = grossProfit - expUntungDay;
 
       document.getElementById('repDayRevenue').textContent = formatRp(revenue);
       document.getElementById('repDayModal').textContent = formatRp(modal);
       document.getElementById('repDayGrossProfit').textContent = formatRp(grossProfit);
-      const expModalDay = exps.filter(e => (e.source || 'modal') === 'modal').reduce((s, e) => s + (Number(e.amount) || 0), 0);
-      const expUntungDay = exps.filter(e => e.source === 'untung').reduce((s, e) => s + (Number(e.amount) || 0), 0);
       document.getElementById('repDayExpense').textContent = formatRp(totalExp);
-      document.getElementById('repDayExpSplit').innerHTML = `<span>Dari Modal/Laci: <strong>${formatRp(expModalDay)}</strong></span><span>Dari Untung: <strong>${formatRp(expUntungDay)}</strong></span>`;
+      document.getElementById('repDayExpSplit').innerHTML = `<span>Dari Modal/Laci: <strong style="white-space:nowrap;">${formatRp(expModalDay)}</strong></span><span>Dari Untung: <strong style="white-space:nowrap;">${formatRp(expUntungDay)}</strong></span>`;
       document.getElementById('repDayNetProfit').textContent = formatRp(netProfit);
       applyNetRowStyle(document.getElementById('repDayNetRow'), netProfit);
 
@@ -3333,16 +3341,16 @@
       const modal = txs.reduce((s, t) => s + (Number(t.totalModal) || 0), 0);
       const grossProfit = txs.reduce((s, t) => s + (Number(t.profit) || 0), 0);
       const totalExp = exps.reduce((s, e) => s + (Number(e.amount) || 0), 0);
-      const netProfit = grossProfit - totalExp;
+      const expModalMonth = exps.filter(e => (e.source || 'modal') === 'modal').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const expUntungMonth = exps.filter(e => e.source === 'untung').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const netProfit = grossProfit - expUntungMonth;
 
       document.getElementById('repMonthTxCount').textContent = txs.length + ' transaksi';
       document.getElementById('repMonthRevenue').textContent = formatRp(revenue);
       document.getElementById('repMonthModal').textContent = formatRp(modal);
       document.getElementById('repMonthGrossProfit').textContent = formatRp(grossProfit);
-      const expModalMonth = exps.filter(e => (e.source || 'modal') === 'modal').reduce((s, e) => s + (Number(e.amount) || 0), 0);
-      const expUntungMonth = exps.filter(e => e.source === 'untung').reduce((s, e) => s + (Number(e.amount) || 0), 0);
       document.getElementById('repMonthExpense').textContent = formatRp(totalExp);
-      document.getElementById('repMonthExpSplit').innerHTML = `<span>Dari Modal/Laci: <strong>${formatRp(expModalMonth)}</strong></span><span>Dari Untung: <strong>${formatRp(expUntungMonth)}</strong></span>`;
+      document.getElementById('repMonthExpSplit').innerHTML = `<span>Dari Modal/Laci: <strong style="white-space:nowrap;">${formatRp(expModalMonth)}</strong></span><span>Dari Untung: <strong style="white-space:nowrap;">${formatRp(expUntungMonth)}</strong></span>`;
       document.getElementById('repMonthNetProfit').textContent = formatRp(netProfit);
       applyNetRowStyle(document.getElementById('repMonthNetRow'), netProfit);
 
@@ -3521,7 +3529,9 @@
       const modal = txs.reduce((s, t) => s + (Number(t.totalModal) || 0), 0);
       const grossProfit = txs.reduce((s, t) => s + (Number(t.profit) || 0), 0);
       const totalExp = exps.reduce((s, e) => s + (Number(e.amount) || 0), 0);
-      const netProfit = grossProfit - totalExp;
+      const expModal = exps.filter(e => (e.source || 'modal') === 'modal').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const expUntung = exps.filter(e => e.source === 'untung').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const netProfit = grossProfit - expUntung;
 
       const lines = [
         `LAPORAN HARIAN (${formatDateIndo(reportDate)})`,
@@ -3531,6 +3541,8 @@
         `Total Modal           : ${formatRp(modal)}`,
         `Untung Penjualan      : ${formatRp(grossProfit)}`,
         `Total Pengeluaran     : ${formatRp(totalExp)}`,
+        `  - Dari Modal/Laci   : ${formatRp(expModal)}`,
+        `  - Dari Untung       : ${formatRp(expUntung)}`,
         `KEUNTUNGAN BERSIH     : ${formatRp(netProfit)}`,
         '----------------------------------------'
       ];
@@ -3540,7 +3552,7 @@
       }
       if (exps.length > 0) {
         lines.push('Pengeluaran:');
-        exps.forEach(e => lines.push(`- ${e.note}: ${formatRp(e.amount)}`));
+        exps.forEach(e => lines.push(`- ${e.note} [${e.source === 'untung' ? 'Untung' : 'Modal/Laci'}]: ${formatRp(e.amount)}`));
       }
       copyText(lines.join('\n'), 'Laporan harian berhasil disalin');
     }
@@ -3552,7 +3564,9 @@
       const modal = txs.reduce((s, t) => s + (Number(t.totalModal) || 0), 0);
       const grossProfit = txs.reduce((s, t) => s + (Number(t.profit) || 0), 0);
       const totalExp = exps.reduce((s, e) => s + (Number(e.amount) || 0), 0);
-      const netProfit = grossProfit - totalExp;
+      const expModal = exps.filter(e => (e.source || 'modal') === 'modal').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const expUntung = exps.filter(e => e.source === 'untung').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const netProfit = grossProfit - expUntung;
 
       const lines = [
         `LAPORAN BULANAN (${formatMonthIndo(reportMonth)})`,
@@ -3562,6 +3576,8 @@
         `Total Modal           : ${formatRp(modal)}`,
         `Untung Penjualan      : ${formatRp(grossProfit)}`,
         `Total Pengeluaran     : ${formatRp(totalExp)}`,
+        `  - Dari Modal/Laci   : ${formatRp(expModal)}`,
+        `  - Dari Untung       : ${formatRp(expUntung)}`,
         `UNTUNG BERSIH BULANAN : ${formatRp(netProfit)}`,
         '----------------------------------------'
       ];
