@@ -1365,6 +1365,108 @@
       padding-top: 8px;
     }
 
+    /* Kasir Shift (Mulai / Akhiri Hari) */
+    .shift-bar {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border-light);
+      box-shadow: var(--shadow);
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .shift-bar.open {
+      background: #f0fdf4;
+      border-color: var(--green-border);
+    }
+
+    .shift-status-text {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .shift-status-text strong {
+      color: var(--text);
+      font-size: 0.98rem;
+    }
+
+    .btn-shift-start, .btn-shift-end {
+      min-height: 42px;
+      padding: 6px 14px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn-shift-start {
+      background: var(--green);
+      color: #ffffff;
+    }
+
+    .btn-shift-end {
+      background: var(--red-soft);
+      color: var(--red);
+      border: 1.5px solid var(--red-border);
+    }
+
+    .btn-privacy-toggle {
+      min-height: 36px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-privacy-toggle.hidden-mode {
+      background: var(--amber-soft);
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    /* Hide Modal & Keuntungan mode in Pelanggan menu */
+    .hide-sensitive .sensitive-pm {
+      display: none !important;
+    }
+
+    .hide-sensitive .product-breakdown {
+      grid-template-columns: 1fr;
+    }
+
+    .source-badge {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 4px;
+    }
+
+    .source-badge.modal {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .source-badge.untung {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
     /* Stok Barang */
     .stock-card {
       background: var(--surface);
@@ -1669,6 +1771,14 @@
   <main class="container">
     <!-- ==================== VIEW 1: KASIR & PELANGGAN ==================== -->
     <div id="viewKasir" class="view-panel active">
+      <!-- Bar Kasir Mulai / Akhiri Hari -->
+      <section id="shiftBar" class="shift-bar" aria-label="Status Kasir">
+        <div class="shift-status-text" id="shiftStatusText">
+          <strong>Shift belum dimulai</strong><br>Catat modal uang awal di laci
+        </div>
+        <button type="button" id="btnShiftAction" class="btn-shift-start">Mulai Hari</button>
+      </section>
+
       <section class="card" aria-label="Daftar Pelanggan">
         <div class="section-header" style="margin-top:0;">
           <h2 class="section-title">Pilih Pelanggan</h2>
@@ -1696,9 +1806,12 @@
         </div>
       </section>
 
-      <div class="section-header">
+      <div class="section-header" style="flex-wrap:wrap;">
         <h2 class="section-title">Daftar Produk</h2>
-        <span style="font-size:0.88rem;color:var(--text-muted);font-weight:600;" id="totalItemsLabel">0 terjual</span>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" id="btnTogglePrivacy" class="btn-privacy-toggle">👁️ Tutup Modal/Untung</button>
+          <span style="font-size:0.85rem;color:var(--text-muted);font-weight:600;" id="totalItemsLabel">0 terjual</span>
+        </div>
       </div>
       <section id="productList" class="product-list" aria-label="Daftar Produk"></section>
 
@@ -1711,11 +1824,11 @@
           <span class="summary-label">Pendapatan Kotor (Total)</span>
           <span class="summary-value" id="sumGrandTotal">Rp 0</span>
         </div>
-        <div class="summary-row">
+        <div class="summary-row sensitive-pm">
           <span class="summary-label">Total Modal</span>
           <span class="summary-value" id="sumTotalModal">Rp 0</span>
         </div>
-        <div class="summary-row highlight-profit">
+        <div class="summary-row highlight-profit sensitive-pm">
           <span class="summary-label">Untung Bersih</span>
           <span class="summary-value" id="sumNetProfit">Rp 0</span>
         </div>
@@ -1825,6 +1938,14 @@
             <input type="text" id="inputExpNote" class="form-input" placeholder="Contoh: Bensin, plastik, listrik, makan" required>
           </div>
           <div class="form-group">
+            <label class="form-label">Diambil dari Uang Mana?</label>
+            <div class="mode-toggle" style="margin-bottom:6px;" role="group" aria-label="Sumber uang pengeluaran">
+              <button type="button" id="btnExpSourceModal" class="mode-btn active">🏦 Modal / Laci</button>
+              <button type="button" id="btnExpSourceUntung" class="mode-btn">💰 Keuntungan</button>
+            </div>
+            <div class="form-hint" id="expSourceHint">Mengurangi perkiraan <strong>uang di laci</strong> dan untung bersih.</div>
+          </div>
+          <div class="form-group">
             <label class="form-label" for="inputExpAmount">Jumlah (Rp)</label>
             <div class="pay-input-wrap">
               <span class="pay-prefix">Rp</span>
@@ -1887,6 +2008,10 @@
           <div class="summary-row">
             <span class="summary-label">Pengeluaran Hari Ini</span>
             <span class="summary-value" style="color:var(--red);" id="repDayExpense">Rp 0</span>
+          </div>
+          <div style="font-size:0.84rem;color:var(--text-muted);display:flex;justify-content:space-between;padding:0 0 8px;border-bottom:1px solid var(--border-light);" id="repDayExpSplit">
+            <span>Dari Modal/Laci: Rp 0</span>
+            <span>Dari Untung: Rp 0</span>
           </div>
           <div class="summary-row highlight-profit" id="repDayNetRow">
             <span class="summary-label">Keuntungan Bersih</span>
@@ -1951,6 +2076,10 @@
           <div class="summary-row">
             <span class="summary-label">Total Pengeluaran</span>
             <span class="summary-value" style="color:var(--red);" id="repMonthExpense">Rp 0</span>
+          </div>
+          <div style="font-size:0.84rem;color:var(--text-muted);display:flex;justify-content:space-between;padding:0 0 8px;border-bottom:1px solid var(--border-light);" id="repMonthExpSplit">
+            <span>Dari Modal/Laci: Rp 0</span>
+            <span>Dari Untung: Rp 0</span>
           </div>
           <div class="summary-row highlight-profit" id="repMonthNetRow">
             <span class="summary-label">Untung Bersih Bulanan</span>
@@ -2035,10 +2164,10 @@
           <span>📥</span><span>Simpan Cadangan (.json)</span>
         </button>
         <button type="button" id="btnExportExcel" class="btn-setting-action btn-setting-excel">
-          <span>📊</span><span>Export ke Excel (.xls)</span>
+          <span>📊</span><span>Export ke Excel (.xlsx)</span>
         </button>
         <p class="setting-note" style="margin-top:8px;margin-bottom:0;font-size:0.86rem;">
-          <strong>Perbedaannya:</strong> file <strong>.json</strong> dipakai untuk memulihkan data ke aplikasi (Restore), sedangkan file <strong>Excel (.xls)</strong> cocok untuk dibuka, dicetak, atau dicek di Microsoft Excel / Google Sheets.
+          <strong>Perbedaannya:</strong> file <strong>.json</strong> dipakai untuk memulihkan data ke aplikasi (Restore), sedangkan file <strong>Excel (.xlsx)</strong> cocok untuk dibuka, dicetak, atau dicek di Microsoft Excel / Google Sheets.
         </p>
         <div class="backup-meta" id="lastBackupLabel">Belum pernah mencadangkan data</div>
       </section>
@@ -2064,7 +2193,7 @@
       <div class="sticky-totals">
         <span class="sticky-label" id="stickySubLabel">0 jenis • 0 barang</span>
         <span class="sticky-main" id="stickyTotal">Rp 0</span>
-        <span class="sticky-profit" id="stickyProfit">Untung: Rp 0</span>
+        <span class="sticky-profit sensitive-pm" id="stickyProfit">Untung: Rp 0</span>
       </div>
       <button type="button" id="btnStickySave" class="btn-sticky-save">Simpan Laporan</button>
     </div>
@@ -2166,11 +2295,11 @@
             <tr>
               <th>Produk</th>
               <th class="num">Harga Jual</th>
-              <th class="num">Modal</th>
+              <th class="num sensitive-pm">Modal</th>
               <th class="num">Terjual</th>
               <th class="num">Pendapatan</th>
-              <th class="num">Total Modal</th>
-              <th class="num">Untung</th>
+              <th class="num sensitive-pm">Total Modal</th>
+              <th class="num sensitive-pm">Untung</th>
             </tr>
           </thead>
           <tbody id="detailTableBody"></tbody>
@@ -2336,6 +2465,65 @@
     </div>
   </div>
 
+  <!-- Modal Mulai Hari -->
+  <div id="modalStartShift" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalStartShiftTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalStartShiftTitle" class="modal-title">🟢 Mulai Hari (Modal Laci)</h3>
+        <button type="button" class="btn-close" data-close="modalStartShift" aria-label="Tutup">×</button>
+      </div>
+      <form id="formStartShift">
+        <div class="form-group">
+          <label class="form-label" for="inputShiftOpenCash">Modal Uang di Laci Awal (Rp)</label>
+          <div class="pay-input-wrap">
+            <span class="pay-prefix">Rp</span>
+            <input type="text" id="inputShiftOpenCash" class="pay-input" inputmode="numeric" placeholder="Contoh: 200.000" required>
+          </div>
+          <div class="quick-money">
+            <button type="button" class="quick-btn" data-shift-quick="0">Rp 0</button>
+            <button type="button" class="quick-btn" data-shift-quick="100000">100 rb</button>
+            <button type="button" class="quick-btn" data-shift-quick="200000">200 rb</button>
+            <button type="button" class="quick-btn" data-shift-quick="500000">500 rb</button>
+          </div>
+          <div class="form-hint">Masukkan uang receh / modal kembalian yang ada di laci saat mulai buka hari ini.</div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" data-close="modalStartShift">Batal</button>
+          <button type="submit" class="btn-save" style="background:var(--green);">Buka Kasir Hari Ini</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Akhiri Hari -->
+  <div id="modalEndShift" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalEndShiftTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalEndShiftTitle" class="modal-title">🔴 Akhiri Hari (Tutup Laci)</h3>
+        <button type="button" class="btn-close" data-close="modalEndShift" aria-label="Tutup">×</button>
+      </div>
+      <div id="endShiftSummaryBox" class="table-summary" style="margin-bottom:12px;"></div>
+      <form id="formEndShift">
+        <div class="form-group">
+          <label class="form-label" for="inputShiftCloseCash">Uang Fisik Asli di Laci Sekarang (Rp)</label>
+          <div class="pay-input-wrap">
+            <span class="pay-prefix">Rp</span>
+            <input type="text" id="inputShiftCloseCash" class="pay-input" inputmode="numeric" placeholder="Hitung uang asli di laci" required>
+          </div>
+          <div id="endShiftDiffPreview" class="debt-preview ok">Selisih: Rp 0</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="inputShiftNote">Catatan Tutup Hari (Opsional)</label>
+          <input type="text" id="inputShiftNote" class="form-input" placeholder="Contoh: Laci aman / ada kembalian kurang">
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" data-close="modalEndShift">Batal</button>
+          <button type="submit" class="btn-save" style="background:var(--red);">Tutup Hari & Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Modal Konfirmasi -->
   <div id="modalConfirm" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalConfirmTitle">
     <div class="modal">
@@ -2488,7 +2676,10 @@
         expenses: [],
         debtHistory: [],
         stockItems: createDefaultStockItems(),
-        stockHistory: []
+        stockHistory: [],
+        hideProfitModal: false,
+        activeShift: null,
+        shiftHistory: []
       };
     }
 
@@ -2498,6 +2689,7 @@
     let stockFilter = 'today';       // 'today' | 'month' | 'all'
     let activeStockItemId = null;
     let activeStockMoveType = 'in';  // 'in' | 'out'
+    let activeExpSource = 'modal';   // 'modal' | 'untung'
     let reportMode = 'daily';        // 'daily' | 'monthly'
     let reportDate = getTodayISO();
     let reportMonth = getCurrentMonthISO();
@@ -2520,6 +2712,10 @@
         if (!Array.isArray(parsed.debtHistory)) parsed.debtHistory = [];
         if (!Array.isArray(parsed.stockItems) || parsed.stockItems.length === 0) parsed.stockItems = createDefaultStockItems();
         if (!Array.isArray(parsed.stockHistory)) parsed.stockHistory = [];
+        if (typeof parsed.hideProfitModal !== 'boolean') parsed.hideProfitModal = false;
+        if (!Array.isArray(parsed.shiftHistory)) parsed.shiftHistory = [];
+        if (parsed.activeShift === undefined) parsed.activeShift = null;
+        parsed.expenses.forEach(e => { if (!e.source) e.source = 'modal'; });
         parsed.customers.forEach(c => { if (!Number.isFinite(Number(c.utang))) c.utang = 0; });
         return parsed;
       } catch (e) {
@@ -2796,7 +2992,7 @@
               <h3 class="product-name">${icon} ${escapeHtml(item.nama)} <span class="qty-badge">✓ ${item.terjual}</span></h3>
               <div class="product-prices">
                 <span class="price-pill">Jual: <strong>${formatRp(item.harga)}</strong></span>
-                <span class="price-pill">Modal: <strong>${formatRp(item.modal)}</strong></span>
+                <span class="price-pill sensitive-pm">Modal: <strong>${formatRp(item.modal)}</strong></span>
                 ${stockHtml}
               </div>
             </div>
@@ -2817,11 +3013,11 @@
               <div class="mini-stat-label">Pendapatan</div>
               <div class="mini-stat-val">${formatRp(item.subtotal)}</div>
             </div>
-            <div class="mini-stat">
+            <div class="mini-stat sensitive-pm">
               <div class="mini-stat-label">Total Modal</div>
               <div class="mini-stat-val">${formatRp(item.modalTotal)}</div>
             </div>
-            <div class="mini-stat profit">
+            <div class="mini-stat profit sensitive-pm">
               <div class="mini-stat-label">Untung</div>
               <div class="mini-stat-val">${formatRp(item.keuntungan)}</div>
             </div>
@@ -2875,6 +3071,7 @@
 
       const tagihan = calc.grandTotal;
       const bayar = Number(customer.hargaBayar) || 0;
+      const currentDebt = Math.max(0, Number(customer.utang) || 0);
       const selisih = bayar - tagihan;
       const box = document.getElementById('changeBox');
       const label = document.getElementById('changeLabel');
@@ -2886,17 +3083,82 @@
         label.textContent = 'Uang Kembalian';
         amount.textContent = 'Rp 0';
       } else if (selisih >= 0) {
-        box.classList.add('ok');
-        label.textContent = 'Uang Kembalian';
-        amount.textContent = formatRp(selisih);
+        if (selisih > 0 && currentDebt > 0) {
+          const potong = Math.min(currentDebt, selisih);
+          const sisaKembali = selisih - potong;
+          box.classList.add('ok');
+          if (sisaKembali > 0) {
+            label.textContent = `Potong utang ${formatRp(potong)} • Kembalian`;
+            amount.textContent = formatRp(sisaKembali);
+          } else {
+            label.textContent = `Potong utang ${formatRp(potong)} • Sisa utang`;
+            amount.textContent = formatRp(currentDebt - potong);
+          }
+        } else {
+          box.classList.add('ok');
+          label.textContent = 'Uang Kembalian';
+          amount.textContent = formatRp(selisih);
+        }
       } else {
         box.classList.add('less');
-        label.textContent = 'Uang Kurang';
+        label.textContent = 'Uang Kurang (Masuk Utang)';
         amount.textContent = formatRp(Math.abs(selisih));
       }
     }
 
+    function applyPrivacyUI() {
+      const hidden = Boolean(state.hideProfitModal);
+      document.body.classList.toggle('hide-sensitive', hidden);
+      const btn = document.getElementById('btnTogglePrivacy');
+      if (btn) {
+        btn.classList.toggle('hidden-mode', hidden);
+        btn.textContent = hidden ? '🔒 Tampilkan Modal/Untung' : '👁️ Tutup Modal/Untung';
+      }
+    }
+
+    function calcShiftCash() {
+      const sh = state.activeShift;
+      if (!sh) return null;
+      const startTs = Number(sh.startedAt) || 0;
+      const openCash = Number(sh.openCash) || 0;
+      const txIn = (state.salesHistory || [])
+        .filter(t => (Number(t.createdAt) || 0) >= startTs)
+        .reduce((s, t) => s + (t.paidAmount !== undefined ? Number(t.paidAmount) : (Number(t.grandTotal) || 0)) + (Number(t.debtPaidFromOverpay) || 0), 0);
+      const debtIn = (state.debtHistory || [])
+        .filter(d => d.type === 'bayar' && !d.fromOverpay && (Number(d.createdAt) || 0) >= startTs)
+        .reduce((s, d) => s + (Number(d.amount) || 0), 0);
+      const expModalOut = (state.expenses || [])
+        .filter(e => (e.source || 'modal') === 'modal' && (Number(e.createdAt) || 0) >= startTs)
+        .reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const expUntungOut = (state.expenses || [])
+        .filter(e => e.source === 'untung' && (Number(e.createdAt) || 0) >= startTs)
+        .reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const expectedCash = openCash + txIn + debtIn - expModalOut;
+      return { openCash, txIn, debtIn, cashInTotal: txIn + debtIn, expModalOut, expUntungOut, expectedCash };
+    }
+
+    function renderShiftBar() {
+      const bar = document.getElementById('shiftBar');
+      const txt = document.getElementById('shiftStatusText');
+      const btn = document.getElementById('btnShiftAction');
+      if (!bar || !txt || !btn) return;
+      if (!state.activeShift) {
+        bar.classList.remove('open');
+        txt.innerHTML = '<strong>Shift belum dimulai</strong><br>Catat modal uang awal di laci';
+        btn.className = 'btn-shift-start';
+        btn.textContent = 'Mulai Hari';
+      } else {
+        const sc = calcShiftCash();
+        bar.classList.add('open');
+        txt.innerHTML = `<strong>Kasir Aktif • ${escapeHtml(state.activeShift.startTime || '')}</strong><br>Awal: ${formatRp(sc.openCash)} • Laci: <strong style="color:var(--green);">${formatRp(sc.expectedCash)}</strong>`;
+        btn.className = 'btn-shift-end';
+        btn.textContent = 'Akhiri Hari';
+      }
+    }
+
     function renderKasir() {
+      applyPrivacyUI();
+      renderShiftBar();
       renderCustomers();
       renderProducts();
       renderSummaryAndPayment();
@@ -2972,7 +3234,7 @@
             <div class="record-amount red">${formatRp(e.amount)}</div>
           </div>
           <div class="record-bottom">
-            <span>Biaya / Pengeluaran</span>
+            <span>Sumber: <span class="source-badge ${(e.source || 'modal') === 'untung' ? 'untung' : 'modal'}">${(e.source || 'modal') === 'untung' ? '💰 Keuntungan' : '🏦 Modal / Laci'}</span></span>
             <button type="button" class="btn-outline danger" data-del-exp="${escapeHtml(e.id)}" style="min-height:36px;padding:4px 10px;font-size:0.84rem;">Hapus</button>
           </div>
         </div>
@@ -3002,13 +3264,16 @@
       document.getElementById('repDayRevenue').textContent = formatRp(revenue);
       document.getElementById('repDayModal').textContent = formatRp(modal);
       document.getElementById('repDayGrossProfit').textContent = formatRp(grossProfit);
+      const expModalDay = exps.filter(e => (e.source || 'modal') === 'modal').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const expUntungDay = exps.filter(e => e.source === 'untung').reduce((s, e) => s + (Number(e.amount) || 0), 0);
       document.getElementById('repDayExpense').textContent = formatRp(totalExp);
+      document.getElementById('repDayExpSplit').innerHTML = `<span>Dari Modal/Laci: <strong>${formatRp(expModalDay)}</strong></span><span>Dari Untung: <strong>${formatRp(expUntungDay)}</strong></span>`;
       document.getElementById('repDayNetProfit').textContent = formatRp(netProfit);
       applyNetRowStyle(document.getElementById('repDayNetRow'), netProfit);
 
-      const paidFromTx = txs.reduce((s, t) => s + (t.paidAmount !== undefined ? Number(t.paidAmount) : (Number(t.grandTotal) || 0)), 0);
+      const paidFromTx = txs.reduce((s, t) => s + (t.paidAmount !== undefined ? Number(t.paidAmount) : (Number(t.grandTotal) || 0)) + (Number(t.debtPaidFromOverpay) || 0), 0);
       const debtPaymentsToday = (state.debtHistory || [])
-        .filter(d => d.type === 'bayar' && d.date === reportDate)
+        .filter(d => d.type === 'bayar' && !d.fromOverpay && d.date === reportDate)
         .reduce((s, d) => s + (Number(d.amount) || 0), 0);
       const totalPiutangAll = state.customers.reduce((s, c) => s + Math.max(0, Number(c.utang) || 0), 0);
       document.getElementById('repDayCashIn').textContent = formatRp(paidFromTx + debtPaymentsToday);
@@ -3074,13 +3339,16 @@
       document.getElementById('repMonthRevenue').textContent = formatRp(revenue);
       document.getElementById('repMonthModal').textContent = formatRp(modal);
       document.getElementById('repMonthGrossProfit').textContent = formatRp(grossProfit);
+      const expModalMonth = exps.filter(e => (e.source || 'modal') === 'modal').reduce((s, e) => s + (Number(e.amount) || 0), 0);
+      const expUntungMonth = exps.filter(e => e.source === 'untung').reduce((s, e) => s + (Number(e.amount) || 0), 0);
       document.getElementById('repMonthExpense').textContent = formatRp(totalExp);
+      document.getElementById('repMonthExpSplit').innerHTML = `<span>Dari Modal/Laci: <strong>${formatRp(expModalMonth)}</strong></span><span>Dari Untung: <strong>${formatRp(expUntungMonth)}</strong></span>`;
       document.getElementById('repMonthNetProfit').textContent = formatRp(netProfit);
       applyNetRowStyle(document.getElementById('repMonthNetRow'), netProfit);
 
-      const paidFromTxMonth = txs.reduce((s, t) => s + (t.paidAmount !== undefined ? Number(t.paidAmount) : (Number(t.grandTotal) || 0)), 0);
+      const paidFromTxMonth = txs.reduce((s, t) => s + (t.paidAmount !== undefined ? Number(t.paidAmount) : (Number(t.grandTotal) || 0)) + (Number(t.debtPaidFromOverpay) || 0), 0);
       const debtPayMonth = (state.debtHistory || [])
-        .filter(d => d.type === 'bayar' && (d.date || '').startsWith(reportMonth))
+        .filter(d => d.type === 'bayar' && !d.fromOverpay && (d.date || '').startsWith(reportMonth))
         .reduce((s, d) => s + (Number(d.amount) || 0), 0);
       const totalPiutangMonth = state.customers.reduce((s, c) => s + Math.max(0, Number(c.utang) || 0), 0);
       document.getElementById('repMonthCashIn').textContent = formatRp(paidFromTxMonth + debtPayMonth);
@@ -3168,11 +3436,11 @@
       document.getElementById('detailTableBody').innerHTML = calc.rincian.map(item => `<tr>
         <td><strong>${escapeHtml(item.nama)}</strong></td>
         <td class="num">${formatRp(item.harga)}</td>
-        <td class="num">${formatRp(item.modal)}</td>
+        <td class="num sensitive-pm">${formatRp(item.modal)}</td>
         <td class="num"><strong>${item.terjual}</strong></td>
         <td class="num">${formatRp(item.subtotal)}</td>
-        <td class="num">${formatRp(item.modalTotal)}</td>
-        <td class="num" style="color:var(--green);font-weight:700;">${formatRp(item.keuntungan)}</td>
+        <td class="num sensitive-pm">${formatRp(item.modalTotal)}</td>
+        <td class="num sensitive-pm" style="color:var(--green);font-weight:700;">${formatRp(item.keuntungan)}</td>
       </tr>`).join('');
 
       const tagihan = calc.grandTotal;
@@ -3186,9 +3454,9 @@
 
       document.getElementById('detailSummaryBox').innerHTML = `
         <div><span>Pendapatan Kotor (Total)</span><strong>${formatRp(calc.grandTotal)}</strong></div>
-        <div><span>Total Modal</span><strong>${formatRp(calc.totalModal)}</strong></div>
+        <div class="sensitive-pm"><span>Total Modal</span><strong>${formatRp(calc.totalModal)}</strong></div>
         ${extraPay}
-        <div class="profit-line"><span>Untung Bersih</span><span>${formatRp(calc.keuntunganBersih)}</span></div>
+        <div class="profit-line sensitive-pm"><span>Untung Bersih</span><span>${formatRp(calc.keuntunganBersih)}</span></div>
       `;
       openModal('modalDetail');
     }
@@ -3233,8 +3501,10 @@
       }
       lines.push('----------------------------------------');
       lines.push(`Pendapatan Kotor (Total) : ${formatRp(calc.grandTotal)}`);
-      lines.push(`Total Modal              : ${formatRp(calc.totalModal)}`);
-      lines.push(`Untung Bersih            : ${formatRp(calc.keuntunganBersih)}`);
+      if (!state.hideProfitModal) {
+        lines.push(`Total Modal              : ${formatRp(calc.totalModal)}`);
+        lines.push(`Untung Bersih            : ${formatRp(calc.keuntunganBersih)}`);
+      }
       if ((customer.hargaBayar || 0) > 0) {
         const tagihan = calc.grandTotal;
         const k = customer.hargaBayar - tagihan;
@@ -3556,22 +3826,26 @@
       const inputPaidRaw = parseDigits(document.getElementById('inputTxPaid').value);
       const effectivePaid = Math.min(tagihan, Math.max(0, inputPaidRaw));
       const debtAdded = Math.max(0, tagihan - effectivePaid);
+      const overpay = Math.max(0, inputPaidRaw - tagihan);
+      const currentDebtNow = Math.max(0, Number(customer.utang) || 0);
+      const debtPaidFromOverpay = overpay > 0 && currentDebtNow > 0 ? Math.min(currentDebtNow, overpay) : 0;
       const timeNow = formatTimeNow();
-      const txId = 'tx-' + Date.now();
+      const nowTs = Date.now();
+      const txId = 'tx-' + nowTs;
 
       state.salesHistory.push({
         id: txId,
         date: dateVal,
         time: timeNow,
-        createdAt: Date.now(),
+        createdAt: nowTs,
         customerId: customer.id,
         customerName: customer.nama,
         grandTotal: calc.grandTotal,
-        grandTotalRound: calc.grandTotalRound,
         totalModal: calc.totalModal,
         profit: calc.keuntunganBersih,
         paidAmount: effectivePaid,
         debtAdded: debtAdded,
+        debtPaidFromOverpay: debtPaidFromOverpay,
         items: calc.rincian.filter(i => i.terjual > 0).map(i => ({
           nama: i.nama,
           harga: i.harga,
@@ -3621,6 +3895,22 @@
           note: `Kurang bayar belanja (bayar ${formatRp(effectivePaid)} dari ${formatRp(tagihan)})`,
           saldoAfter: customer.utang
         });
+      } else if (debtPaidFromOverpay > 0) {
+        customer.utang = Math.max(0, currentDebtNow - debtPaidFromOverpay);
+        state.debtHistory.push({
+          id: 'debt-' + (nowTs + 1),
+          txId: txId,
+          date: dateVal,
+          time: timeNow,
+          createdAt: nowTs + 1,
+          customerId: customer.id,
+          customerName: customer.nama,
+          type: 'bayar',
+          fromOverpay: true,
+          amount: debtPaidFromOverpay,
+          note: `Lebih bayar belanja (potong utang otomatis)`,
+          saldoAfter: customer.utang
+        });
       }
 
       if (resetAfter) {
@@ -3633,7 +3923,13 @@
       reportDate = dateVal;
       reportMonth = dateVal.slice(0, 7);
       renderKasir();
-      showToast(debtAdded > 0 ? `Tersimpan! Utang +${formatRp(debtAdded)}` : `Tersimpan ke laporan ${formatDateShort(dateVal)}`);
+      showToast(
+        debtAdded > 0
+          ? `Tersimpan! Utang +${formatRp(debtAdded)}`
+          : (debtPaidFromOverpay > 0
+              ? `Tersimpan! Utang terpotong -${formatRp(debtPaidFromOverpay)}`
+              : `Tersimpan ke laporan ${formatDateShort(dateVal)}`)
+      );
     });
 
     document.getElementById('btnResetQty').addEventListener('click', () => {
@@ -3677,7 +3973,8 @@
         time: formatTimeNow(),
         createdAt: Date.now(),
         note,
-        amount
+        amount,
+        source: activeExpSource
       });
 
       document.getElementById('inputExpNote').value = '';
@@ -3857,6 +4154,10 @@
           if (!Array.isArray(candidate.debtHistory)) candidate.debtHistory = [];
           if (!Array.isArray(candidate.stockItems) || candidate.stockItems.length === 0) candidate.stockItems = createDefaultStockItems();
           if (!Array.isArray(candidate.stockHistory)) candidate.stockHistory = [];
+          if (typeof candidate.hideProfitModal !== 'boolean') candidate.hideProfitModal = false;
+          if (!Array.isArray(candidate.shiftHistory)) candidate.shiftHistory = [];
+          if (candidate.activeShift === undefined) candidate.activeShift = null;
+          candidate.expenses.forEach(e => { if (!e.source) e.source = 'modal'; });
           candidate.customers.forEach(c => { if (!Number.isFinite(Number(c.utang))) c.utang = 0; });
           if (!candidate.activeCustomerId) candidate.activeCustomerId = candidate.customers[0].id;
           if (!candidate.payBaseMode) candidate.payBaseMode = 'round';
@@ -4095,7 +4396,78 @@
       copyText(lines.join('\n'), 'Rekap stok berhasil disalin');
     });
 
-    // ==================== EXPORT KE EXCEL (.xls SpreadsheetML, 100% OFFLINE) ====================
+    // ==================== EXPORT KE EXCEL (.xlsx ASLI MULTI-SHEET, 100% OFFLINE) ====================
+    const CRC32_TABLE = (() => {
+      const t = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        t[i] = c >>> 0;
+      }
+      return t;
+    })();
+
+    function crc32(bytes) {
+      let c = 0xFFFFFFFF;
+      for (let i = 0; i < bytes.length; i++) c = CRC32_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+      return (c ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function strToUtf8Bytes(str) {
+      if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(str);
+      const out = [];
+      for (let i = 0; i < str.length; i++) {
+        let code = str.charCodeAt(i);
+        if (code < 0x80) out.push(code);
+        else if (code < 0x800) out.push(0xC0 | (code >> 6), 0x80 | (code & 0x3F));
+        else out.push(0xE0 | (code >> 12), 0x80 | ((code >> 6) & 0x3F), 0x80 | (code & 0x3F));
+      }
+      return new Uint8Array(out);
+    }
+
+    function buildZip(files) {
+      const locals = [];
+      const centrals = [];
+      let offset = 0;
+      const pushU16 = (arr, v) => { arr.push(v & 0xFF, (v >>> 8) & 0xFF); };
+      const pushU32 = (arr, v) => { arr.push(v & 0xFF, (v >>> 8) & 0xFF, (v >>> 16) & 0xFF, (v >>> 24) & 0xFF); };
+
+      files.forEach(file => {
+        const nameBytes = strToUtf8Bytes(file.name);
+        const dataBytes = strToUtf8Bytes(file.content);
+        const crc = crc32(dataBytes);
+        const len = dataBytes.length;
+
+        const lh = [];
+        pushU32(lh, 0x04034B50); pushU16(lh, 20); pushU16(lh, 0); pushU16(lh, 0);
+        pushU16(lh, 0); pushU16(lh, 0); pushU32(lh, crc); pushU32(lh, len); pushU32(lh, len);
+        pushU16(lh, nameBytes.length); pushU16(lh, 0);
+        locals.push(new Uint8Array(lh), nameBytes, dataBytes);
+
+        const ch = [];
+        pushU32(ch, 0x02014B50); pushU16(ch, 20); pushU16(ch, 20); pushU16(ch, 0); pushU16(ch, 0);
+        pushU16(ch, 0); pushU16(ch, 0); pushU32(ch, crc); pushU32(ch, len); pushU32(ch, len);
+        pushU16(ch, nameBytes.length); pushU16(ch, 0); pushU16(ch, 0);
+        pushU16(ch, 0); pushU16(ch, 0); pushU32(ch, 0); pushU32(ch, offset);
+        centrals.push(new Uint8Array(ch), nameBytes);
+
+        offset += lh.length + nameBytes.length + len;
+      });
+
+      const cdSize = centrals.reduce((s, b) => s + b.length, 0);
+      const eocd = [];
+      pushU32(eocd, 0x06054B50); pushU16(eocd, 0); pushU16(eocd, 0);
+      pushU16(eocd, files.length); pushU16(eocd, files.length);
+      pushU32(eocd, cdSize); pushU32(eocd, offset); pushU16(eocd, 0);
+
+      const parts = [...locals, ...centrals, new Uint8Array(eocd)];
+      const total = parts.reduce((s, b) => s + b.length, 0);
+      const result = new Uint8Array(total);
+      let pos = 0;
+      parts.forEach(p => { result.set(p, pos); pos += p.length; });
+      return result;
+    }
+
     function xmlEsc(v) {
       return String(v === null || v === undefined ? '' : v)
         .replace(/&/g, '&amp;')
@@ -4104,20 +4476,74 @@
         .replace(/"/g, '&quot;');
     }
 
-    function xmlRow(cells) {
-      return '<Row>' + cells.map(c => {
-        const isNum = typeof c === 'number' && Number.isFinite(c);
-        const t = isNum ? 'Number' : 'String';
-        return `<Cell><Data ss:Type="${t}">${isNum ? c : xmlEsc(c)}</Data></Cell>`;
-      }).join('') + '</Row>';
+    function colName(idx) {
+      let s = '';
+      let n = idx + 1;
+      while (n > 0) {
+        const rem = (n - 1) % 26;
+        s = String.fromCharCode(65 + rem) + s;
+        n = Math.floor((n - 1) / 26);
+      }
+      return s;
     }
 
-    function xmlSheet(name, headers, rows) {
-      const safeName = xmlEsc(name.slice(0, 31));
-      return `<Worksheet ss:Name="${safeName}"><Table>` +
-        xmlRow(headers) +
-        rows.map(r => xmlRow(r)).join('') +
-        `</Table></Worksheet>`;
+    function buildWorksheetXml(headers, rows) {
+      const allRows = [headers, ...rows];
+      const rowsXml = allRows.map((row, rIdx) => {
+        const rNum = rIdx + 1;
+        const cells = row.map((val, cIdx) => {
+          const ref = colName(cIdx) + rNum;
+          if (typeof val === 'number' && Number.isFinite(val)) {
+            return `<c r="${ref}"><v>${val}</v></c>`;
+          }
+          return `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${xmlEsc(val)}</t></is></c>`;
+        }).join('');
+        return `<row r="${rNum}">${cells}</row>`;
+      }).join('');
+      return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${rowsXml}</sheetData></worksheet>`;
+    }
+
+    function buildXlsxBytes(sheets) {
+      const files = [];
+      const contentTypes = [
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`,
+        `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">`,
+        `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>`,
+        `<Default Extension="xml" ContentType="application/xml"/>`,
+        `<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>`
+      ];
+      const rootRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+        `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>` +
+        `</Relationships>`;
+      const wbRels = [
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`,
+        `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">`
+      ];
+      const wbSheets = [];
+
+      sheets.forEach((sh, i) => {
+        const id = i + 1;
+        const safeName = xmlEsc(sh.name.replace(/[\\/?*[\]:]/g, ' ').slice(0, 31));
+        contentTypes.push(`<Override PartName="/xl/worksheets/sheet${id}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`);
+        wbRels.push(`<Relationship Id="rId${id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${id}.xml"/>`);
+        wbSheets.push(`<sheet name="${safeName}" sheetId="${id}" r:id="rId${id}"/>`);
+        files.push({ name: `xl/worksheets/sheet${id}.xml`, content: buildWorksheetXml(sh.headers, sh.rows) });
+      });
+
+      contentTypes.push(`</Types>`);
+      wbRels.push(`</Relationships>`);
+      const workbookXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
+        `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">` +
+        `<sheets>${wbSheets.join('')}</sheets></workbook>`;
+
+      files.push({ name: '[Content_Types].xml', content: contentTypes.join('') });
+      files.push({ name: '_rels/.rels', content: rootRels });
+      files.push({ name: 'xl/workbook.xml', content: workbookXml });
+      files.push({ name: 'xl/_rels/workbook.xml.rels', content: wbRels.join('') });
+
+      return buildZip(files);
     }
 
     document.getElementById('btnExportExcel').addEventListener('click', () => {
@@ -4126,18 +4552,22 @@
           const itemStr = (t.items || []).map(i => `${i.nama} (${i.terjual})`).join(', ');
           const paid = t.paidAmount !== undefined ? Number(t.paidAmount) : Number(t.grandTotal) || 0;
           const debtAdd = Number(t.debtAdded) || 0;
+          const overpayPotong = Number(t.debtPaidFromOverpay) || 0;
           return [
             t.date || '', t.time || '', t.customerName || '', itemStr,
             Math.round(Number(t.grandTotal) || 0),
             Math.round(Number(t.totalModal) || 0),
             Math.round(Number(t.profit) || 0),
-            Math.round(paid),
-            Math.round(debtAdd)
+            Math.round(paid + overpayPotong),
+            Math.round(debtAdd),
+            Math.round(overpayPotong)
           ];
         });
 
         const expRows = (state.expenses || []).map(e => [
-          e.date || '', e.time || '', e.note || '', Math.round(Number(e.amount) || 0)
+          e.date || '', e.time || '',
+          (e.source || 'modal') === 'untung' ? 'Keuntungan' : 'Modal / Laci',
+          e.note || '', Math.round(Number(e.amount) || 0)
         ]);
 
         const debtRows = (state.debtHistory || []).map(d => [
@@ -4163,6 +4593,18 @@
           s.nama || '', Number(s.qty) || 0
         ]);
 
+        const shiftRows = (state.shiftHistory || []).map(sh => [
+          sh.date || '', sh.startTime || '', sh.endTime || '',
+          Math.round(Number(sh.openCash) || 0),
+          Math.round(Number(sh.cashInTotal) || 0),
+          Math.round(Number(sh.expModalOut) || 0),
+          Math.round(Number(sh.expUntungOut) || 0),
+          Math.round(Number(sh.expectedCash) || 0),
+          Math.round(Number(sh.actualCash) || 0),
+          Math.round(Number(sh.diff) || 0),
+          sh.note || ''
+        ]);
+
         const priceRows = [];
         (state.customers || []).forEach(c => {
           (c.produk || []).forEach(p => {
@@ -4170,34 +4612,33 @@
           });
         });
 
-        const workbookXml = `<?xml version="1.0" encoding="UTF-8"?>` +
-          `<?mso-application progid="Excel.Sheet"?>` +
-          `<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">` +
-          xmlSheet('Transaksi', ['Tanggal', 'Jam', 'Pelanggan', 'Item Terjual', 'Total Jual', 'Total Modal', 'Untung Bersih', 'Dibayar', 'Masuk Utang'], txRows) +
-          xmlSheet('Pengeluaran', ['Tanggal', 'Jam', 'Keterangan', 'Jumlah'], expRows) +
-          xmlSheet('Saldo Utang', ['Pelanggan', 'Sisa Utang'], custDebtRows) +
-          xmlSheet('Riwayat Utang', ['Tanggal', 'Jam', 'Pelanggan', 'Jenis', 'Jumlah', 'Sisa Saldo', 'Catatan'], debtRows) +
-          xmlSheet('Stok Saat Ini', ['Barang', 'Stok Akhir'], stockBalRows) +
-          xmlSheet('Riwayat Stok', ['Tanggal', 'Jam', 'Barang', 'Jenis', 'Jumlah', 'Keterangan'], stockRows) +
-          xmlSheet('Daftar Harga', ['Pelanggan', 'Produk', 'Harga Jual', 'Modal Satuan'], priceRows) +
-          `</Workbook>`;
+        const xlsxBytes = buildXlsxBytes([
+          { name: 'Transaksi', headers: ['Tanggal', 'Jam', 'Pelanggan', 'Item Terjual', 'Total Jual', 'Total Modal', 'Untung Bersih', 'Uang Dibayar', 'Masuk Utang', 'Potong Utang'], rows: txRows },
+          { name: 'Pengeluaran', headers: ['Tanggal', 'Jam', 'Sumber Uang', 'Keterangan', 'Jumlah'], rows: expRows },
+          { name: 'Saldo Utang', headers: ['Pelanggan', 'Sisa Utang'], rows: custDebtRows },
+          { name: 'Riwayat Utang', headers: ['Tanggal', 'Jam', 'Pelanggan', 'Jenis', 'Jumlah', 'Sisa Saldo', 'Catatan'], rows: debtRows },
+          { name: 'Stok Saat Ini', headers: ['Barang', 'Stok Akhir'], rows: stockBalRows },
+          { name: 'Riwayat Stok', headers: ['Tanggal', 'Jam', 'Barang', 'Jenis', 'Jumlah', 'Keterangan'], rows: stockRows },
+          { name: 'Riwayat Laci', headers: ['Tanggal', 'Jam Buka', 'Jam Tutup', 'Modal Awal', 'Uang Masuk', 'Keluar Modal', 'Keluar Untung', 'Seharusnya', 'Fisik Laci', 'Selisih', 'Catatan'], rows: shiftRows },
+          { name: 'Daftar Harga', headers: ['Pelanggan', 'Produk', 'Harga Jual', 'Modal Satuan'], rows: priceRows }
+        ]);
 
-        const blob = new Blob([workbookXml], { type: 'application/vnd.ms-excel;charset=utf-8' });
+        const blob = new Blob([xlsxBytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `laporan-penjualan-${getTodayISO()}.xls`;
+        a.download = `laporan-penjualan-${getTodayISO()}.xlsx`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast('File Excel (.xls) berhasil disimpan');
+        showToast('File Excel (.xlsx) berhasil disimpan');
       } catch (e) {
         showToast('Gagal membuat file Excel');
       }
     });
 
-    // ==================== BUKU UTANG (PIUTANG) ==================== 
+        // ==================== BUKU UTANG (PIUTANG) ==================== 
     function updateTxDebtPreview() {
       const customer = getActiveCustomer();
       const calc = calculateCustomer(customer);
@@ -4208,9 +4649,20 @@
       const currentDebt = Math.max(0, Number(customer.utang) || 0);
 
       if (dibayar >= tagihan) {
-        const k = dibayar - tagihan;
+        const lebih = dibayar - tagihan;
         box.className = 'debt-preview ok';
-        box.textContent = k > 0 ? `Lunas • Kembalian ${formatRp(k)}` : 'Status: Lunas (tidak menambah utang)';
+        if (lebih > 0 && currentDebt > 0) {
+          const potong = Math.min(currentDebt, lebih);
+          const sisaUtang = currentDebt - potong;
+          const kembali = lebih - potong;
+          if (kembali > 0) {
+            box.textContent = `Lunas! Kelebihan ${formatRp(potong)} potong utang (Utang LUNAS) • Kembalian ${formatRp(kembali)}`;
+          } else {
+            box.textContent = `Lunas! Kelebihan ${formatRp(potong)} otomatis potong utang • Sisa utang jadi ${formatRp(sisaUtang)}`;
+          }
+        } else {
+          box.textContent = lebih > 0 ? `Lunas • Kembalian ${formatRp(lebih)}` : 'Status: Lunas (tidak menambah utang)';
+        }
       } else {
         const kurang = tagihan - dibayar;
         const newSaldo = currentDebt + kurang;
@@ -4381,6 +4833,131 @@
       lines.push('----------------------------------------');
       lines.push(`SISA UTANG SAAT INI: ${formatRp(currentDebt)}`);
       copyText(lines.join('\n'), 'Catatan utang berhasil disalin');
+    });
+
+    // ==================== TOGGLE SEMBUNYIKAN MODAL & UNTUNG ====================
+    document.getElementById('btnTogglePrivacy').addEventListener('click', () => {
+      state.hideProfitModal = !state.hideProfitModal;
+      saveState();
+      applyPrivacyUI();
+      showToast(state.hideProfitModal ? 'Modal & keuntungan disembunyikan' : 'Modal & keuntungan ditampilkan');
+    });
+
+    // ==================== SUMBER UANG PENGELUARAN ====================
+    function setExpSource(src) {
+      activeExpSource = src;
+      document.getElementById('btnExpSourceModal').classList.toggle('active', src === 'modal');
+      document.getElementById('btnExpSourceUntung').classList.toggle('active', src === 'untung');
+      const hint = document.getElementById('expSourceHint');
+      if (src === 'modal') {
+        hint.innerHTML = 'Mengurangi perkiraan <strong>uang di laci</strong> dan untung bersih.';
+      } else {
+        hint.innerHTML = 'Mengurangi <strong>untung bersih</strong> (dicatat sebagai ambil untung / pribadi, <strong>tidak mengurangi modal laci</strong>).';
+      }
+    }
+
+    document.getElementById('btnExpSourceModal').addEventListener('click', () => setExpSource('modal'));
+    document.getElementById('btnExpSourceUntung').addEventListener('click', () => setExpSource('untung'));
+
+    // ==================== MULAI HARI & AKHIRI HARI (KASIR) ====================
+    document.getElementById('inputShiftOpenCash').addEventListener('input', (e) => {
+      e.target.value = formatNumberInput(parseDigits(e.target.value));
+    });
+
+    document.querySelectorAll('[data-shift-quick]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = parseInt(btn.dataset.shiftQuick, 10);
+        document.getElementById('inputShiftOpenCash').value = val > 0 ? formatNumberInput(val) : '0';
+      });
+    });
+
+    document.getElementById('btnShiftAction').addEventListener('click', () => {
+      if (!state.activeShift) {
+        document.getElementById('inputShiftOpenCash').value = '';
+        openModal('modalStartShift');
+        setTimeout(() => document.getElementById('inputShiftOpenCash').focus(), 80);
+      } else {
+        const sc = calcShiftCash();
+        document.getElementById('endShiftSummaryBox').innerHTML = `
+          <div><span>Modal Awal Laci</span><strong>${formatRp(sc.openCash)}</strong></div>
+          <div><span>Uang Masuk (Belanja + Cicilan)</span><strong style="color:var(--green);">+${formatRp(sc.cashInTotal)}</strong></div>
+          <div><span>Pengeluaran dari Modal/Laci</span><strong style="color:var(--red);">-${formatRp(sc.expModalOut)}</strong></div>
+          <div class="profit-line" style="color:var(--primary);"><span>Seharusnya di Laci</span><span>${formatRp(sc.expectedCash)}</span></div>
+          ${sc.expUntungOut > 0 ? `<div style="font-size:0.84rem;color:var(--text-muted);margin-top:4px;"><span>(Info) Ambil dari Untung:</span><strong>${formatRp(sc.expUntungOut)}</strong></div>` : ''}
+        `;
+        document.getElementById('inputShiftCloseCash').value = formatNumberInput(sc.expectedCash);
+        document.getElementById('inputShiftNote').value = '';
+        updateEndShiftDiffPreview();
+        openModal('modalEndShift');
+      }
+    });
+
+    document.getElementById('formStartShift').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const openCash = parseDigits(document.getElementById('inputShiftOpenCash').value);
+      state.activeShift = {
+        id: 'sh-' + Date.now(),
+        date: getTodayISO(),
+        startTime: formatTimeNow(),
+        startedAt: Date.now(),
+        openCash
+      };
+      saveState();
+      closeModal('modalStartShift');
+      renderShiftBar();
+      showToast(`Hari dimulai • Modal laci ${formatRp(openCash)}`);
+    });
+
+    function updateEndShiftDiffPreview() {
+      const sc = calcShiftCash();
+      if (!sc) return;
+      const actual = parseDigits(document.getElementById('inputShiftCloseCash').value);
+      const diff = actual - sc.expectedCash;
+      const box = document.getElementById('endShiftDiffPreview');
+      if (diff === 0) {
+        box.className = 'debt-preview ok';
+        box.textContent = 'Pas! Sesuai dengan hitungan aplikasi (Rp 0)';
+      } else if (diff > 0) {
+        box.className = 'debt-preview ok';
+        box.textContent = `Lebih +${formatRp(diff)} di laci`;
+      } else {
+        box.className = 'debt-preview debt';
+        box.textContent = `Kurang ${formatRp(diff)} di laci`;
+      }
+    }
+
+    document.getElementById('inputShiftCloseCash').addEventListener('input', (e) => {
+      e.target.value = formatNumberInput(parseDigits(e.target.value));
+      updateEndShiftDiffPreview();
+    });
+
+    document.getElementById('formEndShift').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const sc = calcShiftCash();
+      if (!sc || !state.activeShift) return;
+      const actualCash = parseDigits(document.getElementById('inputShiftCloseCash').value);
+      const diff = actualCash - sc.expectedCash;
+      const note = document.getElementById('inputShiftNote').value.trim();
+
+      state.shiftHistory.push({
+        id: state.activeShift.id,
+        date: state.activeShift.date,
+        startTime: state.activeShift.startTime,
+        endTime: formatTimeNow(),
+        openCash: sc.openCash,
+        cashInTotal: sc.cashInTotal,
+        expModalOut: sc.expModalOut,
+        expUntungOut: sc.expUntungOut,
+        expectedCash: sc.expectedCash,
+        actualCash,
+        diff,
+        note
+      });
+      state.activeShift = null;
+      saveState();
+      closeModal('modalEndShift');
+      renderShiftBar();
+      showToast(diff === 0 ? 'Hari ditutup • Uang laci PAS' : `Hari ditutup • Selisih ${formatRp(diff)}`);
     });
 
     // Jump from summary missing-chip to product card
