@@ -2133,7 +2133,7 @@
 
         <div id="activeDebtBar" class="debt-bar">
           <div class="debt-info">
-            Utang: <strong id="activeDebtAmount">Rp 0</strong>
+            <span id="activeDebtLabel">Utang:</span> <strong id="activeDebtAmount" style="white-space:nowrap;">Rp 0</strong>
           </div>
           <div class="small-actions">
             <button type="button" id="btnOpenPayDebt" class="btn-pay-debt" style="display:none;">Bayar Utang</button>
@@ -2821,7 +2821,7 @@
       <div id="debtHistorySummary" class="table-summary" style="margin-bottom:12px;"></div>
       <div id="debtHistoryList" class="record-list" style="max-height:46vh;overflow-y:auto;"></div>
       <div class="modal-actions">
-        <button type="button" id="btnCopyDebtHistory" class="btn-save">Salin Catatan Utang</button>
+        <button type="button" id="btnCopyDebtHistory" class="btn-save">Salin Riwayat</button>
         <button type="button" class="btn-cancel" data-close="modalDebtHistory">Tutup</button>
       </div>
     </div>
@@ -3525,18 +3525,22 @@
       document.getElementById('btnDeleteCustomer').style.display = state.customers.length > 1 ? 'inline-flex' : 'none';
       const rawBal = Number(active.utang) || 0;
       const debtBar = document.getElementById('activeDebtBar');
+      const debtLabelEl = document.getElementById('activeDebtLabel');
       const debtAmtEl = document.getElementById('activeDebtAmount');
       const payBtn = document.getElementById('btnOpenPayDebt');
       if (debtBar && debtAmtEl && payBtn) {
         debtBar.classList.toggle('has-debt', rawBal > 0);
         debtBar.classList.toggle('has-deposit', rawBal < 0);
         if (rawBal > 0) {
+          if (debtLabelEl) debtLabelEl.textContent = 'Utang:';
           debtAmtEl.textContent = formatRp(rawBal);
           payBtn.textContent = 'Bayar Utang';
         } else if (rawBal < 0) {
-          debtAmtEl.textContent = `Saldo Titip ${formatRp(Math.abs(rawBal))}`;
+          if (debtLabelEl) debtLabelEl.textContent = 'Saldo Titip:';
+          debtAmtEl.textContent = formatRp(Math.abs(rawBal));
           payBtn.textContent = '+ Titip Uang';
         } else {
+          if (debtLabelEl) debtLabelEl.textContent = 'Status:';
           debtAmtEl.textContent = 'Lunas (Rp 0)';
           payBtn.textContent = '+ Titip Uang';
         }
@@ -4088,15 +4092,24 @@
         return;
       }
       const tagihanNow = calc.grandTotal;
-      const defaultPaid = (Number(customer.hargaBayar) || 0) > 0 ? Number(customer.hargaBayar) : tagihanNow;
-      document.getElementById('inputTxPaid').value = formatNumberInput(defaultPaid);
+      const depAvailOpen = Math.max(0, -(Number(customer.utang) || 0));
+      const depUsedOpen = Math.min(depAvailOpen, tagihanNow);
+      const sisaPerluBayar = Math.max(0, tagihanNow - depUsedOpen);
+      const manualBayar = Number(customer.hargaBayar) || 0;
+      const defaultPaid = manualBayar > 0 ? manualBayar : sisaPerluBayar;
+      document.getElementById('inputTxPaid').value = defaultPaid > 0 ? formatNumberInput(defaultPaid) : '0';
       document.getElementById('inputTxDate').value = getTodayISO();
       document.getElementById('chkResetAfterSave').checked = true;
       updateTxDebtPreview();
+      const depositRowHtml = depUsedOpen > 0
+        ? `<div><span style="color:var(--green);font-weight:700;">Pakai Saldo Titip</span><strong style="color:var(--green);">−${formatRp(depUsedOpen)}</strong></div>
+           <div><span><strong>Sisa Perlu Dibayar</strong></span><strong style="color:var(--primary);">${formatRp(sisaPerluBayar)}</strong></div>`
+        : '';
       document.getElementById('saveTxPreview').innerHTML = `
         <div><span>Pelanggan</span><strong>${escapeHtml(customer.nama)}</strong></div>
         <div><span>Total Barang Terjual</span><strong>${calc.totalQty}</strong></div>
-        <div><span>Pendapatan Kotor</span><strong>${formatRp(calc.grandTotal)}</strong></div>
+        <div><span>Total Belanja</span><strong>${formatRp(calc.grandTotal)}</strong></div>
+        ${depositRowHtml}
         <div><span>Total Modal</span><strong>${formatRp(calc.totalModal)}</strong></div>
         <div class="profit-line"><span>Untung Bersih</span><span>${formatRp(calc.keuntunganBersih)}</span></div>
       `;
@@ -5470,15 +5483,18 @@
       showToast(`Pembayaran ${formatRp(bayarEfektif)} dicatat`);
     });
 
-    document.getElementById('btnOpenDebtHistory').addEventListener('click', () => {
+    function renderDebtHistoryModal() {
       const customer = getActiveCustomer();
-      const currentDebt = Math.max(0, Number(customer.utang) || 0);
-      document.getElementById('modalDebtHistoryTitle').textContent = 'Riwayat Utang • ' + customer.nama;
+      const rawBal = Number(customer.utang) || 0;
+      const balLabel = rawBal > 0 ? 'Sisa Utang Saat Ini' : (rawBal < 0 ? 'Saldo Titip Saat Ini' : 'Status Saldo');
+      const balText = rawBal > 0 ? formatRp(rawBal) : (rawBal < 0 ? formatRp(Math.abs(rawBal)) : 'Lunas (Rp 0)');
+      const balColor = rawBal > 0 ? 'var(--red)' : 'var(--green)';
+      document.getElementById('modalDebtHistoryTitle').textContent = 'Riwayat Saldo • ' + customer.nama;
       document.getElementById('debtHistorySummary').innerHTML = `
         <div><span>Pelanggan</span><strong>${escapeHtml(customer.nama)}</strong></div>
-        <div class="profit-line" style="color:${currentDebt > 0 ? 'var(--red)' : 'var(--green)'};">
-          <span>Sisa Utang Saat Ini</span>
-          <span>${currentDebt > 0 ? formatRp(currentDebt) : 'Lunas (Rp 0)'}</span>
+        <div class="profit-line" style="color:${balColor};gap:10px;">
+          <span>${balLabel}</span>
+          <span style="white-space:nowrap;flex-shrink:0;">${balText}</span>
         </div>
       `;
 
@@ -5488,25 +5504,66 @@
 
       const el = document.getElementById('debtHistoryList');
       if (list.length === 0) {
-        el.innerHTML = `<div class="empty-state">Belum ada riwayat utang untuk ${escapeHtml(customer.nama)}.</div>`;
+        el.innerHTML = `<div class="empty-state">Belum ada riwayat utang / titip uang untuk ${escapeHtml(customer.nama)}.</div>`;
       } else {
         el.innerHTML = list.map(d => {
           const isAdd = d.type === 'tambah';
+          const isDepUse = d.type === 'pakai_titip';
+          const isTitipIn = d.type === 'bayar' && /titip/i.test(d.note || '') && !/bayar utang/i.test(d.note || '');
+          const titleTxt = isAdd
+            ? '➕ Tambah Utang'
+            : (isDepUse ? '🔄 Pakai Saldo Titip' : (isTitipIn ? '💰 Titip Uang' : '✅ Bayar Utang'));
+          const amtClass = (isAdd || isDepUse) ? 'red' : 'green';
+          const amtPrefix = isTitipIn ? '+' : (isDepUse ? '-' : '');
+          const after = Number(d.saldoAfter) || 0;
+          const afterTxt = after > 0
+            ? `Utang ${formatRp(after)}`
+            : (after < 0 ? `Titip ${formatRp(Math.abs(after))}` : 'Lunas');
           return `<div class="record-card">
             <div class="record-top">
               <div>
-                <h3 class="record-title">${isAdd ? '➕ Tambah Utang' : '✅ Bayar Utang'}</h3>
+                <h3 class="record-title">${titleTxt}</h3>
                 <div class="record-meta">${formatDateShort(d.date)}${d.time ? ' • ' + escapeHtml(d.time) : ''}</div>
               </div>
-              <div class="record-amount ${isAdd ? 'red' : 'green'}">${isAdd ? '+' : '-'}${formatRp(d.amount)}</div>
+              <div class="record-amount ${amtClass}" style="white-space:nowrap;flex-shrink:0;">${amtPrefix}${formatRp(d.amount)}</div>
             </div>
-            <div class="record-bottom">
-              <span>${escapeHtml(d.note || '')}</span>
-              <strong>Sisa: ${formatRp(d.saldoAfter)}</strong>
+            <div class="record-bottom" style="align-items:center;gap:8px;">
+              <div style="min-width:0;">
+                <div>${escapeHtml(d.note || '')}</div>
+                <strong style="font-size:0.82rem;color:${after > 0 ? 'var(--red)' : 'var(--green)'};">Saldo: ${afterTxt}</strong>
+              </div>
+              <button type="button" class="btn-outline" style="min-height:30px;padding:3px 9px;font-size:0.78rem;color:var(--red);border-color:var(--red-border);flex-shrink:0;" onclick="deleteDebtHistoryEntry('${d.id}')">Hapus</button>
             </div>
           </div>`;
         }).join('');
       }
+    }
+
+    window.deleteDebtHistoryEntry = function(entryId) {
+      const idx = (state.debtHistory || []).findIndex(d => d.id === entryId);
+      if (idx === -1) return;
+      const entry = state.debtHistory[idx];
+      const cust = state.customers.find(c => c.id === entry.customerId);
+      const amt = Number(entry.amount) || 0;
+      const label = entry.type === 'tambah' ? 'Tambah Utang' : (entry.type === 'pakai_titip' ? 'Pakai Saldo Titip' : 'Bayar / Titip Uang');
+      askConfirm('Hapus Catatan?', `Hapus catatan "${label}" sebesar ${formatRp(amt)}? Saldo pelanggan akan dikembalikan otomatis.`, () => {
+        if (cust) {
+          if (entry.type === 'tambah' || entry.type === 'pakai_titip') {
+            cust.utang = (Number(cust.utang) || 0) - amt;
+          } else {
+            cust.utang = (Number(cust.utang) || 0) + amt;
+          }
+        }
+        state.debtHistory.splice(idx, 1);
+        saveState();
+        renderCustomers();
+        renderDebtHistoryModal();
+        showToast('Catatan dihapus & saldo disesuaikan');
+      });
+    };
+
+    document.getElementById('btnOpenDebtHistory').addEventListener('click', () => {
+      renderDebtHistoryModal();
       openModal('modalDebtHistory');
     });
 
