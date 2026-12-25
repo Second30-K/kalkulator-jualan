@@ -1632,6 +1632,69 @@
       font-size: 0.88rem;
     }
 
+    .sd-kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .sd-kpi {
+      background: var(--surface-soft);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .sd-kpi .lbl { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); }
+    .sd-kpi .val { font-size: 1.08rem; font-weight: 900; margin-top: 1px; }
+    .sd-date-hdr {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--text-muted);
+      background: var(--surface-soft);
+      padding: 4px 8px;
+      border-radius: 7px;
+      margin: 8px 0 4px;
+    }
+    .sd-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 6px;
+      border-bottom: 1px solid var(--border-light);
+      font-size: 0.86rem;
+    }
+    .sd-row:last-child { border-bottom: none; }
+    .sd-qty {
+      font-weight: 900;
+      font-size: 0.92rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .sd-qty.in { color: var(--green); }
+    .sd-qty.out { color: var(--red); }
+    .sd-filter-line {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-bottom: 7px;
+    }
+    .sd-chip {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .sd-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
     .table-wrap {
       overflow-x: auto;
       border: 1px solid var(--border-light);
@@ -1801,6 +1864,13 @@
       border: 1.5px solid var(--border-light);
       box-shadow: var(--shadow);
       display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    .stock-card-top {
+      display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
@@ -1830,17 +1900,27 @@
     }
 
     .stock-btns {
-      display: flex;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       gap: 6px;
-      flex-shrink: 0;
+      width: 100%;
+    }
+
+    .stock-btns button {
+      width: 100%;
+      min-height: 40px;
+      padding: 6px 6px;
+      font-size: 0.84rem;
+      white-space: nowrap;
+      justify-content: center;
     }
 
     .btn-stock-in, .btn-stock-out {
-      min-height: 44px;
-      padding: 6px 12px;
+      min-height: 40px;
+      padding: 6px 6px;
       border-radius: 10px;
       font-weight: 800;
-      font-size: 0.88rem;
+      font-size: 0.84rem;
       cursor: pointer;
       border: none;
     }
@@ -2248,11 +2328,7 @@
         </table>
       </div>
 
-      <div class="section-header">
-        <h2 class="section-title">Riwayat Keluar Masuk</h2>
-        <span style="font-size:0.85rem;color:var(--text-muted);font-weight:700;" id="stockHistCount">0 catatan</span>
-      </div>
-      <div id="stockHistoryList" class="record-list"></div>
+
       </div>
 
       <div id="pinjamSubPanel" style="display:none;">
@@ -3102,6 +3178,37 @@
           <button type="submit" class="btn-save" style="background:var(--green);">Simpan Kembali</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- MODAL: DETAIL RIWAYAT STOK -->
+  <div id="modalStockDetail" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalStockDetailTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalStockDetailTitle" class="modal-title">Detail Stok</h3>
+        <button type="button" class="btn-close" data-close="modalStockDetail" aria-label="Tutup">×</button>
+      </div>
+      <div class="sd-kpi-row">
+        <div class="sd-kpi"><div class="lbl">Sisa Stok</div><div class="val" id="sdKpiSisa" style="color:var(--primary);">0</div></div>
+        <div class="sd-kpi"><div class="lbl">Masuk</div><div class="val" id="sdKpiIn" style="color:var(--green);">0</div></div>
+        <div class="sd-kpi"><div class="lbl">Keluar</div><div class="val" id="sdKpiOut" style="color:var(--red);">0</div></div>
+      </div>
+      <div class="sd-filter-line" id="sdPeriodFilters">
+        <button type="button" class="sd-chip" data-sd-period="today">Hari Ini</button>
+        <button type="button" class="sd-chip active" data-sd-period="7d">7 Hari</button>
+        <button type="button" class="sd-chip" data-sd-period="month">Bulan Ini</button>
+        <button type="button" class="sd-chip" data-sd-period="all">Semua</button>
+      </div>
+      <div class="sd-filter-line" id="sdTypeFilters">
+        <button type="button" class="sd-chip active" data-sd-type="all">Semua</button>
+        <button type="button" class="sd-chip" data-sd-type="in">Masuk (+)</button>
+        <button type="button" class="sd-chip" data-sd-type="out">Keluar (−)</button>
+      </div>
+      <div id="sdHistoryList" style="max-height:42vh;overflow-y:auto;padding-right:2px;"></div>
+      <button type="button" id="btnSdLoadMore" class="btn-outline" style="width:100%;min-height:38px;font-size:0.84rem;margin-top:8px;display:none;">Muat lebih banyak</button>
+      <div class="modal-actions" style="margin-top:10px;">
+        <button type="button" class="btn-cancel" data-close="modalStockDetail" style="width:100%;">Tutup</button>
+      </div>
     </div>
   </div>
 
@@ -4890,11 +4997,12 @@
         const qty = Number(item.qty) || 0;
         const low = qty <= 0;
         return `<div class="stock-card ${low ? 'low' : ''}">
-          <div>
-            <h3 class="stock-name">${getProductIcon(item.nama)} ${escapeHtml(item.nama)}</h3>
-            <div class="stock-qty">${qty} <span style="font-size:0.84rem;font-weight:700;color:var(--text-muted);">stok</span></div>
+          <div class="stock-card-top">
+            <h3 class="stock-name" style="min-width:0;">${getProductIcon(item.nama)} ${escapeHtml(item.nama)}</h3>
+            <div class="stock-qty" style="margin-top:0;white-space:nowrap;flex-shrink:0;">${qty} <span style="font-size:0.8rem;font-weight:700;color:var(--text-muted);">stok</span></div>
           </div>
           <div class="stock-btns">
+            <button type="button" class="btn-outline" data-stock-detail="${escapeHtml(item.id)}" style="color:var(--primary);border-color:var(--primary);">Detail</button>
             <button type="button" class="btn-stock-in" data-stock-move="in" data-stock-id="${escapeHtml(item.id)}">+ Masuk</button>
             <button type="button" class="btn-stock-out" data-stock-move="out" data-stock-id="${escapeHtml(item.id)}">− Keluar</button>
           </div>
@@ -4915,30 +5023,7 @@
         </tr>`;
       }).join('');
 
-      // Riwayat keluar masuk
-      const sortedHist = hist.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
-      document.getElementById('stockHistCount').textContent = sortedHist.length + ' catatan';
-      const histEl = document.getElementById('stockHistoryList');
-      if (sortedHist.length === 0) {
-        histEl.innerHTML = `<div class="empty-state">Belum ada catatan barang masuk atau keluar (${periodLabel.toLowerCase()}).</div>`;
-      } else {
-        histEl.innerHTML = sortedHist.map(h => {
-          const isIn = h.type === 'in';
-          return `<div class="record-card">
-            <div class="record-top">
-              <div>
-                <h3 class="record-title">${isIn ? '📥 Masuk' : '📤 Keluar'} • ${escapeHtml(h.itemName)}</h3>
-                <div class="record-meta">${formatDateShort(h.date)}${h.time ? ' • ' + escapeHtml(h.time) : ''}</div>
-              </div>
-              <div class="record-amount ${isIn ? 'green' : 'red'}">${isIn ? '+' : '-'}${h.qty}</div>
-            </div>
-            <div class="record-bottom">
-              <span>${escapeHtml(h.note || '-')}</span>
-              <button type="button" class="btn-outline danger" data-del-stock="${escapeHtml(h.id)}" style="min-height:36px;padding:4px 10px;font-size:0.84rem;">Hapus</button>
-            </div>
-          </div>`;
-        }).join('');
-      }
+
     }
 
     function setStockMoveType(type) {
@@ -4953,7 +5038,149 @@
     document.getElementById('btnStockTypeIn').addEventListener('click', () => setStockMoveType('in'));
     document.getElementById('btnStockTypeOut').addEventListener('click', () => setStockMoveType('out'));
 
+    let sdItemId = null;
+    let sdPeriod = '7d';
+    let sdType = 'all';
+    let sdLimit = 10;
+
+    function getDateDaysAgoISO(days) {
+      const d = new Date();
+      d.setDate(d.getDate() - days);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function renderStockDetailModal() {
+      const item = (state.stockItems || []).find(s => s.id === sdItemId);
+      if (!item) return;
+      document.getElementById('modalStockDetailTitle').textContent = 'Riwayat Stok • ' + item.nama;
+      document.getElementById('sdKpiSisa').textContent = Number(item.qty) || 0;
+
+      const baseLow = (item.nama || '').trim().toLowerCase();
+      const todayIso = getTodayISO();
+      const cutoff7d = getDateDaysAgoISO(6);
+      const curMonth = todayIso.slice(0, 7);
+
+      const matched = (state.stockHistory || []).filter(h => {
+        const sameId = h.itemId === item.id;
+        const hName = (h.itemName || '').trim().toLowerCase();
+        const sameName = baseLow && (hName === baseLow || hName.startsWith(baseLow + ' '));
+        if (!sameId && !sameName) return false;
+        const dt = h.date || '';
+        if (sdPeriod === 'today' && dt !== todayIso) return false;
+        if (sdPeriod === '7d' && dt < cutoff7d) return false;
+        if (sdPeriod === 'month' && !dt.startsWith(curMonth)) return false;
+        return true;
+      }).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      const totalIn = matched.filter(h => h.type === 'in').reduce((s, h) => s + (Number(h.qty) || 0), 0);
+      const totalOut = matched.filter(h => h.type === 'out').reduce((s, h) => s + (Number(h.qty) || 0), 0);
+      document.getElementById('sdKpiIn').textContent = '+' + totalIn;
+      document.getElementById('sdKpiOut').textContent = '−' + totalOut;
+
+      const filtered = matched.filter(h => sdType === 'all' ? true : h.type === sdType);
+      const shown = filtered.slice(0, sdLimit);
+      const container = document.getElementById('sdHistoryList');
+      const loadMoreBtn = document.getElementById('btnSdLoadMore');
+
+      if (shown.length === 0) {
+        container.innerHTML = '<div class="empty-state" style="padding:18px 8px;">Belum ada riwayat pada filter ini.</div>';
+        loadMoreBtn.style.display = 'none';
+        return;
+      }
+
+      const groups = {};
+      shown.forEach(h => {
+        const k = h.date || '-';
+        if (!groups[k]) groups[k] = [];
+        groups[k].push(h);
+      });
+
+      container.innerHTML = Object.keys(groups).map(dateKey => {
+        const rows = groups[dateKey].map(h => {
+          const isIn = h.type === 'in';
+          const noteTxt = h.note || h.itemName || (isIn ? 'Barang masuk' : 'Barang keluar');
+          return `<div class="sd-row">
+            <div style="min-width:0;">
+              <div style="font-weight:700;color:var(--text);">${escapeHtml(noteTxt)}</div>
+              <div style="font-size:0.74rem;color:var(--text-muted);">${h.time ? escapeHtml(h.time) + ' • ' : ''}${escapeHtml(h.itemName || item.nama)}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+              <div class="sd-qty ${isIn ? 'in' : 'out'}">${isIn ? '+' : '−'}${Number(h.qty) || 0}</div>
+              <button type="button" class="btn-outline" data-sd-del="${escapeHtml(h.id)}" style="min-height:26px;padding:1px 7px;font-size:0.72rem;color:var(--red);border-color:var(--red-border);">Hapus</button>
+            </div>
+          </div>`;
+        }).join('');
+        return `<div class="sd-date-hdr">${formatDateLoan(dateKey)}</div>${rows}`;
+      }).join('');
+
+      if (filtered.length > sdLimit) {
+        const rem = filtered.length - sdLimit;
+        loadMoreBtn.style.display = 'block';
+        loadMoreBtn.textContent = `Muat lebih banyak (${rem} lagi)`;
+      } else {
+        loadMoreBtn.style.display = 'none';
+      }
+    }
+
+    document.querySelectorAll('[data-sd-period]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sdPeriod = btn.dataset.sdPeriod;
+        sdLimit = 10;
+        document.querySelectorAll('[data-sd-period]').forEach(b => b.classList.toggle('active', b === btn));
+        renderStockDetailModal();
+      });
+    });
+
+    document.querySelectorAll('[data-sd-type]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sdType = btn.dataset.sdType;
+        sdLimit = 10;
+        document.querySelectorAll('[data-sd-type]').forEach(b => b.classList.toggle('active', b === btn));
+        renderStockDetailModal();
+      });
+    });
+
+    document.getElementById('sdHistoryList').addEventListener('click', (e) => {
+      const delBtn = e.target.closest('[data-sd-del]');
+      if (!delBtn) return;
+      const id = delBtn.dataset.sdDel;
+      const idx = (state.stockHistory || []).findIndex(h => h.id === id);
+      if (idx === -1) return;
+      const entry = state.stockHistory[idx];
+      askConfirm('Hapus Catatan Stok?', `Hapus ${entry.type === 'in' ? 'Masuk' : 'Keluar'} ${entry.qty} ${entry.itemName}? Stok akhir akan disesuaikan otomatis.`, () => {
+        const stItem = (state.stockItems || []).find(s => s.id === entry.itemId);
+        if (stItem) {
+          stItem.qty = (Number(stItem.qty) || 0) + (entry.type === 'in' ? -entry.qty : entry.qty);
+        }
+        state.stockHistory.splice(idx, 1);
+        saveState();
+        renderStock();
+        renderStockDetailModal();
+        showToast('Catatan stok dihapus');
+      });
+    });
+
+    document.getElementById('btnSdLoadMore').addEventListener('click', () => {
+      sdLimit += 10;
+      renderStockDetailModal();
+    });
+
     document.getElementById('stockItemList').addEventListener('click', (e) => {
+      const detBtn = e.target.closest('[data-stock-detail]');
+      if (detBtn) {
+        sdItemId = detBtn.dataset.stockDetail;
+        sdPeriod = '7d';
+        sdType = 'all';
+        sdLimit = 10;
+        document.querySelectorAll('[data-sd-period]').forEach(b => b.classList.toggle('active', b.dataset.sdPeriod === '7d'));
+        document.querySelectorAll('[data-sd-type]').forEach(b => b.classList.toggle('active', b.dataset.sdType === 'all'));
+        renderStockDetailModal();
+        openModal('modalStockDetail');
+        return;
+      }
       const btn = e.target.closest('[data-stock-move]');
       if (!btn) return;
       activeStockItemId = btn.dataset.stockId;
@@ -5037,7 +5264,7 @@
       });
     });
 
-    document.getElementById('stockHistoryList').addEventListener('click', (e) => {
+    const _oldShList = document.getElementById('stockHistoryList'); if (_oldShList) _oldShList.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-del-stock]');
       if (!btn) return;
       const id = btn.dataset.delStock;
