@@ -1905,6 +1905,16 @@
       color: var(--red);
     }
 
+    .debt-bar.has-deposit {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      color: var(--green);
+    }
+
+    .debt-chip-dot.deposit {
+      background: var(--green);
+    }
+
     .debt-chip-dot {
       display: inline-block;
       width: 8px;
@@ -2412,6 +2422,10 @@
             <span class="summary-label">Total Piutang Semua Pelanggan</span>
             <span class="summary-value" id="repTotalPiutang" style="color:var(--red);">Rp 0</span>
           </div>
+          <div class="summary-row">
+            <span class="summary-label">Total Uang Titipan Pelanggan</span>
+            <span class="summary-value" id="repTotalDeposit" style="color:var(--green);">Rp 0</span>
+          </div>
           <div class="summary-row" style="margin-top:8px;border-top:1px dashed var(--border);padding-top:12px;">
             <div style="min-width:0;">
               <span class="summary-label" style="display:block;">Uang di Laci Hari Ini</span>
@@ -2496,6 +2510,10 @@
           <div class="summary-row">
             <span class="summary-label">Total Piutang Semua Pelanggan</span>
             <span class="summary-value" id="repMonthPiutang" style="color:var(--red);">Rp 0</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">Total Uang Titipan Pelanggan</span>
+            <span class="summary-value" id="repMonthDeposit" style="color:var(--green);">Rp 0</span>
           </div>
         </section>
 
@@ -3491,9 +3509,12 @@
 
       const html = state.customers.map(c => {
         const isActive = c.id === active.id;
-        const hasDebt = (Number(c.utang) || 0) > 0;
+        const rawBal = Number(c.utang) || 0;
+        const dotHtml = rawBal > 0
+          ? '<span class="debt-chip-dot" title="Punya utang"></span>'
+          : (rawBal < 0 ? '<span class="debt-chip-dot deposit" title="Punya saldo titip"></span>' : '');
         return `<button type="button" class="customer-chip ${isActive ? 'active' : ''}" data-customer-id="${escapeHtml(c.id)}">
-          <span>👤</span><span>${escapeHtml(c.nama)}</span>${hasDebt ? '<span class="debt-chip-dot" title="Punya utang"></span>' : ''}
+          <span>👤</span><span>${escapeHtml(c.nama)}</span>${dotHtml}
         </button>`;
       }).join('') + `<button type="button" id="btnAddCustomerChip" class="customer-chip add-btn">+ Tambah</button>`;
 
@@ -3502,14 +3523,24 @@
       const headerPill = document.getElementById('headerCustomerPill');
       if (headerPill) headerPill.textContent = '👤 ' + active.nama;
       document.getElementById('btnDeleteCustomer').style.display = state.customers.length > 1 ? 'inline-flex' : 'none';
-      const utangVal = Math.max(0, Number(active.utang) || 0);
+      const rawBal = Number(active.utang) || 0;
       const debtBar = document.getElementById('activeDebtBar');
       const debtAmtEl = document.getElementById('activeDebtAmount');
       const payBtn = document.getElementById('btnOpenPayDebt');
       if (debtBar && debtAmtEl && payBtn) {
-        debtBar.classList.toggle('has-debt', utangVal > 0);
-        debtAmtEl.textContent = utangVal > 0 ? formatRp(utangVal) : 'Lunas (Rp 0)';
-        payBtn.style.display = utangVal > 0 ? 'inline-flex' : 'none';
+        debtBar.classList.toggle('has-debt', rawBal > 0);
+        debtBar.classList.toggle('has-deposit', rawBal < 0);
+        if (rawBal > 0) {
+          debtAmtEl.textContent = formatRp(rawBal);
+          payBtn.textContent = 'Bayar Utang';
+        } else if (rawBal < 0) {
+          debtAmtEl.textContent = `Saldo Titip ${formatRp(Math.abs(rawBal))}`;
+          payBtn.textContent = '+ Titip Uang';
+        } else {
+          debtAmtEl.textContent = 'Lunas (Rp 0)';
+          payBtn.textContent = '+ Titip Uang';
+        }
+        payBtn.style.display = 'inline-flex';
       }
     }
 
@@ -3830,8 +3861,10 @@
         .filter(d => d.type === 'bayar' && !d.fromOverpay && d.date === reportDate)
         .reduce((s, d) => s + (Number(d.amount) || 0), 0);
       const totalPiutangAll = state.customers.reduce((s, c) => s + Math.max(0, Number(c.utang) || 0), 0);
+      const totalDepositAll = state.customers.reduce((s, c) => s + Math.max(0, -(Number(c.utang) || 0)), 0);
       document.getElementById('repDayCashIn').textContent = formatRp(paidFromTx + debtPaymentsToday);
       document.getElementById('repTotalPiutang').textContent = formatRp(totalPiutangAll);
+      document.getElementById('repTotalDeposit').textContent = formatRp(totalDepositAll);
 
       const drawerEl = document.getElementById('repDayDrawerCash');
       const drawerMetaEl = document.getElementById('repDayDrawerMeta');
@@ -3935,8 +3968,10 @@
         .filter(d => d.type === 'bayar' && !d.fromOverpay && (d.date || '').startsWith(reportMonth))
         .reduce((s, d) => s + (Number(d.amount) || 0), 0);
       const totalPiutangMonth = state.customers.reduce((s, c) => s + Math.max(0, Number(c.utang) || 0), 0);
+      const totalDepositMonth = state.customers.reduce((s, c) => s + Math.max(0, -(Number(c.utang) || 0)), 0);
       document.getElementById('repMonthCashIn').textContent = formatRp(paidFromTxMonth + debtPayMonth);
       document.getElementById('repMonthPiutang').textContent = formatRp(totalPiutangMonth);
+      document.getElementById('repMonthDeposit').textContent = formatRp(totalDepositMonth);
 
       // Rekap per pelanggan
       const byCust = {};
@@ -4429,11 +4464,15 @@
       const dateVal = document.getElementById('inputTxDate').value || getTodayISO();
       const resetAfter = document.getElementById('chkResetAfterSave').checked;
       const tagihan = calc.grandTotal;
+      const rawBalNow = Number(customer.utang) || 0;
+      const depositAvailNow = Math.max(0, -rawBalNow);
+      const depositUsed = Math.min(depositAvailNow, tagihan);
+      const sisaTagihanTunai = tagihan - depositUsed;
       const inputPaidRaw = parseDigits(document.getElementById('inputTxPaid').value);
-      const effectivePaid = Math.min(tagihan, Math.max(0, inputPaidRaw));
-      const debtAdded = Math.max(0, tagihan - effectivePaid);
-      const overpay = Math.max(0, inputPaidRaw - tagihan);
-      const currentDebtNow = Math.max(0, Number(customer.utang) || 0);
+      const effectivePaid = Math.min(sisaTagihanTunai, Math.max(0, inputPaidRaw));
+      const debtAdded = Math.max(0, sisaTagihanTunai - effectivePaid);
+      const overpay = Math.max(0, inputPaidRaw - sisaTagihanTunai);
+      const currentDebtNow = Math.max(0, rawBalNow);
       const debtPaidFromOverpay = overpay > 0 && currentDebtNow > 0 ? Math.min(currentDebtNow, overpay) : 0;
       const timeNow = formatTimeNow();
       const nowTs = Date.now();
@@ -4452,6 +4491,7 @@
         paidAmount: effectivePaid,
         debtAdded: debtAdded,
         debtPaidFromOverpay: debtPaidFromOverpay,
+        depositUsed: depositUsed,
         items: calc.rincian.filter(i => i.terjual > 0).map(i => ({
           nama: i.nama,
           harga: i.harga,
@@ -4486,19 +4526,37 @@
         });
       });
 
-      if (debtAdded > 0) {
-        customer.utang = Math.max(0, Number(customer.utang) || 0) + debtAdded;
+      if (depositUsed > 0) {
+        customer.utang = (Number(customer.utang) || 0) + depositUsed;
         state.debtHistory.push({
-          id: 'debt-' + Date.now(),
+          id: 'debt-dep-' + nowTs,
           txId: txId,
           date: dateVal,
           time: timeNow,
-          createdAt: Date.now(),
+          createdAt: nowTs,
+          customerId: customer.id,
+          customerName: customer.nama,
+          type: 'pakai_titip',
+          fromDeposit: true,
+          amount: depositUsed,
+          note: `Pakai saldo titip untuk belanja (${formatRp(tagihan)})`,
+          saldoAfter: customer.utang
+        });
+      }
+
+      if (debtAdded > 0) {
+        customer.utang = (Number(customer.utang) || 0) + debtAdded;
+        state.debtHistory.push({
+          id: 'debt-' + (nowTs + 1),
+          txId: txId,
+          date: dateVal,
+          time: timeNow,
+          createdAt: nowTs + 1,
           customerId: customer.id,
           customerName: customer.nama,
           type: 'tambah',
           amount: debtAdded,
-          note: `Kurang bayar belanja (bayar ${formatRp(effectivePaid)} dari ${formatRp(tagihan)})`,
+          note: `Kurang bayar belanja (bayar ${formatRp(effectivePaid)}${depositUsed > 0 ? ' + titip ' + formatRp(depositUsed) : ''} dari ${formatRp(tagihan)})`,
           saldoAfter: customer.utang
         });
       } else if (debtPaidFromOverpay > 0) {
@@ -5178,14 +5236,14 @@
 
         const debtRows = (state.debtHistory || []).map(d => [
           d.date || '', d.time || '', d.customerName || '',
-          d.type === 'tambah' ? 'Tambah Utang' : 'Bayar Utang',
+          d.type === 'tambah' ? 'Tambah Utang' : (d.type === 'pakai_titip' ? 'Pakai Saldo Titip' : 'Bayar / Titip Uang'),
           Math.round(Number(d.amount) || 0),
           Math.round(Number(d.saldoAfter) || 0),
           d.note || ''
         ]);
 
         const custDebtRows = (state.customers || []).map(c => [
-          c.nama || '', Math.round(Math.max(0, Number(c.utang) || 0))
+          c.nama || '', Math.round(Math.max(0, Number(c.utang) || 0)), Math.round(Math.max(0, -(Number(c.utang) || 0)))
         ]);
 
         const stockRows = (state.stockHistory || []).map(s => [
@@ -5221,7 +5279,7 @@
         const xlsxBytes = buildXlsxBytes([
           { name: 'Transaksi', headers: ['Tanggal', 'Jam', 'Pelanggan', 'Item Terjual', 'Total Jual', 'Total Modal', 'Untung Bersih', 'Uang Dibayar', 'Masuk Utang', 'Potong Utang'], rows: txRows },
           { name: 'Pengeluaran', headers: ['Tanggal', 'Jam', 'Sumber Uang', 'Keterangan', 'Jumlah'], rows: expRows },
-          { name: 'Saldo Utang', headers: ['Pelanggan', 'Sisa Utang'], rows: custDebtRows },
+          { name: 'Saldo Utang', headers: ['Pelanggan', 'Sisa Utang', 'Saldo Titip'], rows: custDebtRows },
           { name: 'Riwayat Utang', headers: ['Tanggal', 'Jam', 'Pelanggan', 'Jenis', 'Jumlah', 'Sisa Saldo', 'Catatan'], rows: debtRows },
           { name: 'Stok Saat Ini', headers: ['Barang', 'Stok Akhir'], rows: stockBalRows },
           { name: 'Riwayat Stok', headers: ['Tanggal', 'Jam', 'Barang', 'Jenis', 'Jumlah', 'Keterangan'], rows: stockRows },
@@ -5267,28 +5325,37 @@
       const dibayar = parseDigits(document.getElementById('inputTxPaid').value);
       const box = document.getElementById('txDebtPreview');
       if (!box) return;
-      const currentDebt = Math.max(0, Number(customer.utang) || 0);
+      const rawBal = Number(customer.utang) || 0;
+      const currentDebt = Math.max(0, rawBal);
+      const depositAvail = Math.max(0, -rawBal);
+      const depositUsed = Math.min(depositAvail, tagihan);
+      const sisaTagihan = tagihan - depositUsed;
+      const depositInfo = depositUsed > 0 ? `Pakai Saldo Titip ${formatRp(depositUsed)} • ` : '';
 
-      if (dibayar >= tagihan) {
-        const lebih = dibayar - tagihan;
+      if (dibayar >= sisaTagihan) {
+        const lebih = dibayar - sisaTagihan;
         box.className = 'debt-preview ok';
         if (lebih > 0 && currentDebt > 0) {
           const potong = Math.min(currentDebt, lebih);
           const sisaUtang = currentDebt - potong;
           const kembali = lebih - potong;
           if (kembali > 0) {
-            box.textContent = `Lunas! Kelebihan ${formatRp(potong)} potong utang (Utang LUNAS) • Kembalian ${formatRp(kembali)}`;
+            box.textContent = `${depositInfo}Lunas! Lebih ${formatRp(potong)} potong utang • Kembalian ${formatRp(kembali)}`;
           } else {
-            box.textContent = `Lunas! Kelebihan ${formatRp(potong)} otomatis potong utang • Sisa utang jadi ${formatRp(sisaUtang)}`;
+            box.textContent = `${depositInfo}Lunas! Lebih ${formatRp(potong)} potong utang • Sisa utang ${formatRp(sisaUtang)}`;
           }
         } else {
-          box.textContent = lebih > 0 ? `Lunas • Kembalian ${formatRp(lebih)}` : 'Status: Lunas (tidak menambah utang)';
+          const sisaTitip = depositAvail - depositUsed;
+          const tail = sisaTitip > 0 ? ` • Sisa titip ${formatRp(sisaTitip)}` : '';
+          box.textContent = lebih > 0
+            ? `${depositInfo}Lunas • Kembalian ${formatRp(lebih)}${tail}`
+            : `${depositInfo}Status: Lunas${tail}`;
         }
       } else {
-        const kurang = tagihan - dibayar;
+        const kurang = sisaTagihan - dibayar;
         const newSaldo = currentDebt + kurang;
         box.className = 'debt-preview debt';
-        box.textContent = `Masuk utang +${formatRp(kurang)} • Total utang jadi ${formatRp(newSaldo)}`;
+        box.textContent = `${depositInfo}Masuk utang +${formatRp(kurang)} • Total utang jadi ${formatRp(newSaldo)}`;
       }
     }
 
@@ -5302,7 +5369,9 @@
       const customer = getActiveCustomer();
       const calc = calculateCustomer(customer);
       const tagihan = calc.grandTotal;
-      document.getElementById('inputTxPaid').value = formatNumberInput(tagihan);
+      const depAvail = Math.max(0, -(Number(customer.utang) || 0));
+      const tunaiPerlu = Math.max(0, tagihan - depAvail);
+      document.getElementById('inputTxPaid').value = formatNumberInput(tunaiPerlu);
       updateTxDebtPreview();
     });
 
@@ -5313,28 +5382,35 @@
 
     function updatePayDebtPreview() {
       const customer = getActiveCustomer();
-      const currentDebt = Math.max(0, Number(customer.utang) || 0);
+      const rawBal = Number(customer.utang) || 0;
       const bayar = parseDigits(document.getElementById('inputPayDebtAmount').value);
-      const sisa = Math.max(0, currentDebt - bayar);
+      const nextBal = rawBal - bayar;
       const box = document.getElementById('payDebtPreview');
-      if (sisa === 0 && bayar > 0) {
+      if (nextBal < 0) {
         box.className = 'debt-preview ok';
-        box.textContent = bayar > currentDebt
-          ? `Lunas! Kembalian ${formatRp(bayar - currentDebt)}`
-          : 'Utang akan LUNAS (Rp 0)';
+        box.textContent = rawBal > 0
+          ? `Utang LUNAS! Sisa ${formatRp(Math.abs(nextBal))} jadi Saldo Titip`
+          : `Saldo Titip jadi ${formatRp(Math.abs(nextBal))}`;
+      } else if (nextBal === 0) {
+        box.className = 'debt-preview ok';
+        box.textContent = 'Saldo akan pas / LUNAS (Rp 0)';
       } else {
         box.className = 'debt-preview debt';
-        box.textContent = `Sisa utang setelah bayar: ${formatRp(sisa)}`;
+        box.textContent = `Sisa utang setelah bayar: ${formatRp(nextBal)}`;
       }
     }
 
     document.getElementById('btnOpenPayDebt').addEventListener('click', () => {
       const customer = getActiveCustomer();
-      const currentDebt = Math.max(0, Number(customer.utang) || 0);
-      document.getElementById('modalPayDebtTitle').textContent = 'Bayar Utang • ' + customer.nama;
+      const rawBal = Number(customer.utang) || 0;
+      const currentDebt = Math.max(0, rawBal);
+      const currentDep = Math.max(0, -rawBal);
+      document.getElementById('modalPayDebtTitle').textContent = (rawBal > 0 ? 'Bayar Utang / Titip • ' : 'Titip Uang • ') + customer.nama;
       document.getElementById('payDebtInfoBox').innerHTML = `
         <div><span>Pelanggan</span><strong>${escapeHtml(customer.nama)}</strong></div>
-        <div class="profit-line" style="color:var(--red);"><span>Sisa Utang Saat Ini</span><span>${formatRp(currentDebt)}</span></div>
+        ${currentDebt > 0
+          ? `<div class="profit-line" style="color:var(--red);"><span>Sisa Utang Saat Ini</span><span>${formatRp(currentDebt)}</span></div>`
+          : `<div class="profit-line" style="color:var(--green);"><span>Saldo Titip Saat Ini</span><span>${formatRp(currentDep)}</span></div>`}
       `;
       document.getElementById('inputPayDebtAmount').value = '';
       document.getElementById('inputPayDebtDate').value = getTodayISO();
@@ -5363,16 +5439,17 @@
     document.getElementById('formPayDebt').addEventListener('submit', (e) => {
       e.preventDefault();
       const customer = getActiveCustomer();
-      const currentDebt = Math.max(0, Number(customer.utang) || 0);
+      const rawBal = Number(customer.utang) || 0;
       const rawBayar = parseDigits(document.getElementById('inputPayDebtAmount').value);
-      const bayarEfektif = Math.min(currentDebt, rawBayar);
+      const bayarEfektif = rawBayar;
       if (bayarEfektif <= 0) {
-        showToast('Isi jumlah pembayaran utang');
+        showToast('Isi jumlah pembayaran / titipan uang');
         return;
       }
       const dateVal = document.getElementById('inputPayDebtDate').value || getTodayISO();
-      const note = document.getElementById('inputPayDebtNote').value.trim() || 'Cicilan bayar utang';
-      customer.utang = Math.max(0, currentDebt - bayarEfektif);
+      const defaultNote = rawBal <= 0 ? 'Titip uang (deposit)' : (bayarEfektif > rawBal ? 'Bayar utang + sisa jadi titip' : 'Cicilan bayar utang');
+      const note = document.getElementById('inputPayDebtNote').value.trim() || defaultNote;
+      customer.utang = rawBal - bayarEfektif;
 
       state.debtHistory.push({
         id: 'debt-' + Date.now(),
