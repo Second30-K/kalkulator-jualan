@@ -1432,6 +1432,56 @@
       color: var(--green);
     }
 
+    .loan-type-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .loan-type-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text-muted);
+      border-radius: 11px;
+      padding: 9px 8px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .loan-type-btn.active-pinjam {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .loan-type-btn.active-titip {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .loan-kind-pill {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+
+    .loan-kind-pill.pinjam {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .loan-kind-pill.titip {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
     .loan-badge.open {
       background: var(--red-soft);
       color: var(--red);
@@ -2143,7 +2193,7 @@
     <div id="viewStok" class="view-panel">
       <div class="sub-tab-row" role="tablist" aria-label="Submenu Stok dan Pinjaman">
         <button type="button" class="sub-tab-btn active" id="btnSubStok" data-stok-sub="stok">Stok Barang</button>
-        <button type="button" class="sub-tab-btn" id="btnSubPinjam" data-stok-sub="pinjam">Pinjam Galon / LPG</button>
+        <button type="button" class="sub-tab-btn" id="btnSubPinjam" data-stok-sub="pinjam">Pinjam &amp; Titip</button>
       </div>
 
       <div id="stokSubPanel">
@@ -2196,6 +2246,12 @@
       </div>
 
       <div id="pinjamSubPanel" style="display:none;">
+        <div class="filter-row" role="group" aria-label="Filter jenis catatan" style="margin-bottom:8px;">
+          <button type="button" class="filter-chip active" data-loan-type-filter="all">Semua Jenis</button>
+          <button type="button" class="filter-chip" data-loan-type-filter="pinjam">Pinjam</button>
+          <button type="button" class="filter-chip" data-loan-type-filter="titip">Titip</button>
+        </div>
+        <div id="loanKpiCaption" style="font-size:0.78rem;font-weight:800;color:var(--text-muted);margin-bottom:5px;">Sisa Aktif (Pinjam &amp; Titip)</div>
         <div class="loan-kpi-grid" id="loanKpiGrid">
           <div class="loan-kpi"><div class="lbl">Aqua</div><div class="val" id="loanSisaAqua">0</div></div>
           <div class="loan-kpi"><div class="lbl">Cleo</div><div class="val" id="loanSisaCleo">0</div></div>
@@ -2205,17 +2261,17 @@
         </div>
 
         <div class="section-header" style="margin-top:4px;">
-          <h2 class="section-title">Pinjam Galon / LPG</h2>
+          <h2 class="section-title">Pinjam &amp; Titip</h2>
           <div style="display:flex;gap:6px;">
             <button type="button" id="btnCopyLoans" class="btn-outline" style="min-height:38px;padding:4px 10px;font-size:0.84rem;">Salin</button>
-            <button type="button" id="btnAddLoan" class="btn-primary-big" style="min-height:38px;padding:4px 12px;font-size:0.86rem;">+ Pinjam</button>
+            <button type="button" id="btnAddLoan" class="btn-primary-big" style="min-height:38px;padding:4px 12px;font-size:0.86rem;">+ Catat</button>
           </div>
         </div>
 
         <div class="filter-row" role="group" aria-label="Filter status pinjaman">
           <button type="button" class="filter-chip active" data-loan-filter="all">Semua</button>
-          <button type="button" class="filter-chip" data-loan-filter="open">Belum Kembali</button>
-          <button type="button" class="filter-chip" data-loan-filter="done">Sudah Kembali</button>
+          <button type="button" class="filter-chip" data-loan-filter="open">Belum Selesai</button>
+          <button type="button" class="filter-chip" data-loan-filter="done">Selesai</button>
         </div>
 
         <div class="table-wrap" style="background:var(--surface);margin-top:8px;">
@@ -2223,7 +2279,7 @@
             <thead>
               <tr>
                 <th>Pelanggan</th>
-                <th>Tgl Pinjam</th>
+                <th>Tanggal</th>
                 <th class="num">Aqua</th>
                 <th class="num">Cleo</th>
                 <th class="num">Club</th>
@@ -2897,6 +2953,11 @@
         <button type="button" class="btn-close" data-close="modalAddLoan" aria-label="Tutup">×</button>
       </div>
       <form id="formAddLoan">
+        <div class="loan-type-toggle" role="group" aria-label="Jenis catatan">
+          <button type="button" class="loan-type-btn active-pinjam" id="btnLoanTypePinjam" data-loan-type="pinjam">Pinjam</button>
+          <button type="button" class="loan-type-btn" id="btnLoanTypeTitip" data-loan-type="titip">Titip</button>
+        </div>
+        <div id="loanTypeHint" style="font-size:0.78rem;color:var(--text-muted);font-weight:600;margin:-6px 0 10px;">Pelanggan meminjam galon / LPG dari tempat kita.</div>
         <div style="background:var(--surface-soft);border:1.5px solid var(--border-light);border-radius:14px;padding:11px 12px;margin-bottom:12px;">
           <div class="field" style="margin-bottom:9px;">
             <label for="loanCustSelect" style="font-size:0.8rem;color:var(--text-muted);font-weight:800;">Pilih dari Daftar Pelanggan (Opsional)</label>
@@ -3173,6 +3234,8 @@
     let activeTab = 'kasir';         // 'kasir' | 'pengeluaran' | 'laporan'
     let stokSubTab = 'stok';         // 'stok' | 'pinjam'
     let loanFilter = 'all';          // 'all' | 'open' | 'done'
+    let loanTypeFilter = 'all';      // 'all' | 'pinjam' | 'titip'
+    let activeLoanKind = 'pinjam';   // 'pinjam' | 'titip'
     let activeReturnLoanId = null;
     let editingLoanId = null;
     let expFilter = 'today';         // 'today' | 'month' | 'all'
@@ -3398,8 +3461,8 @@
         document.body.style.paddingBottom = '148px';
         renderKasir();
       } else if (tab === 'stok') {
-        titleEl.textContent = stokSubTab === 'pinjam' ? 'Pinjam Galon / LPG' : 'Keluar Masuk Barang';
-        subEl.textContent = stokSubTab === 'pinjam' ? 'Catat pinjaman & pengembalian' : 'Pantau stok & rekapan harian';
+        titleEl.textContent = stokSubTab === 'pinjam' ? 'Pinjam & Titip' : 'Keluar Masuk Barang';
+        subEl.textContent = stokSubTab === 'pinjam' ? 'Galon & LPG • Pinjam / Titip' : 'Pantau stok & rekapan harian';
         document.body.style.paddingBottom = '96px';
         applyStokSubTab(stokSubTab);
       } else if (tab === 'pengeluaran') {
@@ -5163,7 +5226,7 @@
           { name: 'Stok Saat Ini', headers: ['Barang', 'Stok Akhir'], rows: stockBalRows },
           { name: 'Riwayat Stok', headers: ['Tanggal', 'Jam', 'Barang', 'Jenis', 'Jumlah', 'Keterangan'], rows: stockRows },
           { name: 'Riwayat Laci', headers: ['Tanggal', 'Jam Buka', 'Jam Tutup', 'Modal Awal', 'Uang Masuk', 'Keluar Modal', 'Keluar Untung', 'Seharusnya', 'Fisik Laci', 'Selisih', 'Catatan'], rows: shiftRows },
-          { name: 'Pinjam Galon LPG', headers: ['Pelanggan', 'Tgl Pinjam', 'Aqua', 'Cleo', 'Club', 'LPG', 'Total Pinjam', 'Total Kembali', 'Sisa Pinjam', 'Riwayat Kembali'], rows: (state.loanRecords || []).map(l => {
+          { name: 'Pinjam dan Titip', headers: ['Jenis', 'Pelanggan', 'Tanggal', 'Aqua', 'Cleo', 'Club', 'LPG', 'Total', 'Total Selesai', 'Sisa', 'Riwayat Kembali/Ambil'], rows: (state.loanRecords || []).map(l => {
             const b = l.borrowed || {};
             const r = getLoanReturnedMap(l);
             const totB = (Number(b.aqua)||0) + (Number(b.cleo)||0) + (Number(b.club)||0) + (Number(b.lpg)||0);
@@ -5176,7 +5239,7 @@
               if (ret.items.lpg) parts.push('LPG ' + ret.items.lpg);
               return `${ret.date}: ${parts.join(', ')}`;
             }).join(' | ');
-            return [l.customerName || '', l.date || '', Number(b.aqua)||0, Number(b.cleo)||0, Number(b.club)||0, Number(b.lpg)||0, totB, totR, Math.max(0, totB - totR), histTxt];
+            return [l.type === 'titip' ? 'Titip' : 'Pinjam', l.customerName || '', l.date || '', Number(b.aqua)||0, Number(b.cleo)||0, Number(b.club)||0, Number(b.lpg)||0, totB, totR, Math.max(0, totB - totR), histTxt];
           }) },
           { name: 'Daftar Harga', headers: ['Pelanggan', 'Produk', 'Harga Jual', 'Modal Satuan'], rows: priceRows }
         ]);
@@ -5589,17 +5652,43 @@
       document.getElementById('stokSubPanel').style.display = sub === 'stok' ? 'block' : 'none';
       document.getElementById('pinjamSubPanel').style.display = sub === 'pinjam' ? 'block' : 'none';
       if (activeTab === 'stok') {
-        document.getElementById('headerTitle').textContent = sub === 'pinjam' ? 'Pinjam Galon / LPG' : 'Keluar Masuk Barang';
-        document.getElementById('headerSubtitle').textContent = sub === 'pinjam' ? 'Catat pinjaman & pengembalian' : 'Pantau stok & rekapan harian';
+        document.getElementById('headerTitle').textContent = sub === 'pinjam' ? 'Pinjam & Titip' : 'Keluar Masuk Barang';
+        document.getElementById('headerSubtitle').textContent = sub === 'pinjam' ? 'Galon & LPG • Pinjam / Titip' : 'Pantau stok & rekapan harian';
       }
       if (sub === 'pinjam') renderLoans();
       else renderStock();
     }
 
+    function setAddLoanKind(kind) {
+      activeLoanKind = kind === 'titip' ? 'titip' : 'pinjam';
+      document.getElementById('btnLoanTypePinjam').className = 'loan-type-btn' + (activeLoanKind === 'pinjam' ? ' active-pinjam' : '');
+      document.getElementById('btnLoanTypeTitip').className = 'loan-type-btn' + (activeLoanKind === 'titip' ? ' active-titip' : '');
+      document.getElementById('loanTypeHint').textContent = activeLoanKind === 'titip'
+        ? 'Pelanggan menitipkan galon / LPG di tempat kita.'
+        : 'Pelanggan meminjam galon / LPG dari tempat kita.';
+      const lbl = document.getElementById('addLoanTotalPreview');
+      if (lbl && lbl.previousElementSibling) {
+        lbl.previousElementSibling.textContent = activeLoanKind === 'titip' ? 'Total Barang Dititip' : 'Total Barang Dipinjam';
+      }
+    }
+
     function renderLoans() {
       const records = state.loanRecords || [];
+      const typeRecords = records.filter(l => {
+        const kind = l.type === 'titip' ? 'titip' : 'pinjam';
+        if (loanTypeFilter === 'all') return true;
+        return kind === loanTypeFilter;
+      });
+
+      const capEl = document.getElementById('loanKpiCaption');
+      if (capEl) {
+        capEl.textContent = loanTypeFilter === 'pinjam'
+          ? 'Sisa Sedang Dipinjam Pelanggan'
+          : (loanTypeFilter === 'titip' ? 'Sisa Masih Dititip di Tempat Kita' : 'Sisa Aktif (Pinjam & Titip)');
+      }
+
       const sumRem = { aqua: 0, cleo: 0, club: 0, lpg: 0, total: 0 };
-      records.forEach(l => {
+      typeRecords.forEach(l => {
         const t = getLoanTotals(l);
         sumRem.aqua += t.rem.aqua;
         sumRem.cleo += t.rem.cleo;
@@ -5613,7 +5702,7 @@
       document.getElementById('loanSisaLpg').textContent = sumRem.lpg;
       document.getElementById('loanSisaTotal').textContent = sumRem.total;
 
-      const filtered = records.filter(l => {
+      const filtered = typeRecords.filter(l => {
         const t = getLoanTotals(l);
         if (loanFilter === 'open') return t.totRem > 0;
         if (loanFilter === 'done') return t.totRem === 0;
@@ -5622,12 +5711,17 @@
 
       const tbody = document.getElementById('loanTableBody');
       if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:18px;">Belum ada catatan pinjaman galon / LPG.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:18px;">Belum ada catatan pinjam / titip galon &amp; LPG.</td></tr>';
         return;
       }
 
       tbody.innerHTML = filtered.map(l => {
         const t = getLoanTotals(l);
+        const isTitip = l.type === 'titip';
+        const kindBadge = isTitip
+          ? '<span class="loan-kind-pill titip">Titip</span>'
+          : '<span class="loan-kind-pill pinjam">Pinjam</span>';
+        const actionBtnLabel = isTitip ? 'Ambil' : 'Kembalikan';
         const cellItem = (k) => {
           const bv = Number(t.b[k]) || 0;
           const remVal = t.rem[k] || 0;
@@ -5636,11 +5730,11 @@
           return `<strong>${remVal}</strong>`;
         };
         const remBadge = t.totRem === 0
-          ? '<span class="loan-badge zero">0 (Lunas)</span>'
+          ? '<span class="loan-badge zero">0 (Selesai)</span>'
           : `<span class="loan-badge open">${t.totRem}</span>`;
         return `
           <tr>
-            <td><strong>${escapeHtml(l.customerName || '-')}</strong></td>
+            <td><strong>${escapeHtml(l.customerName || '-')}</strong>${kindBadge}</td>
             <td>${formatDateLoan(l.date)}</td>
             <td class="num">${cellItem('aqua')}</td>
             <td class="num">${cellItem('cleo')}</td>
@@ -5651,7 +5745,7 @@
               <div style="display:flex;gap:4px;">
                 <button type="button" class="btn-outline" style="min-height:30px;padding:3px 8px;font-size:0.78rem;color:var(--primary);border-color:var(--primary);" onclick="openLoanDetailModal('${l.id}')">Detail</button>
                 <button type="button" class="btn-outline" style="min-height:30px;padding:3px 8px;font-size:0.78rem;color:var(--amber);border-color:var(--amber);" onclick="openEditLoanModal('${l.id}')">Edit</button>
-                ${t.totRem > 0 ? `<button type="button" class="btn-outline" style="min-height:30px;padding:3px 8px;font-size:0.78rem;color:var(--green);border-color:var(--green);" onclick="openReturnLoanModal('${l.id}')">Kembalikan</button>` : ''}
+                ${t.totRem > 0 ? `<button type="button" class="btn-outline" style="min-height:30px;padding:3px 8px;font-size:0.78rem;color:var(--green);border-color:var(--green);" onclick="openReturnLoanModal('${l.id}')">${actionBtnLabel}</button>` : ''}
                 <button type="button" class="btn-outline" style="min-height:30px;padding:3px 8px;font-size:0.78rem;color:var(--red);border-color:var(--red-border);" onclick="deleteLoanRecord('${l.id}')">Hapus</button>
               </div>
             </td>
@@ -5671,6 +5765,18 @@
 
     document.querySelectorAll('[data-stok-sub]').forEach(btn => {
       btn.addEventListener('click', () => applyStokSubTab(btn.dataset.stokSub));
+    });
+
+    document.querySelectorAll('[data-loan-type-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        loanTypeFilter = btn.dataset.loanTypeFilter;
+        document.querySelectorAll('[data-loan-type-filter]').forEach(b => b.classList.toggle('active', b === btn));
+        renderLoans();
+      });
+    });
+
+    document.querySelectorAll('[data-loan-type]').forEach(btn => {
+      btn.addEventListener('click', () => setAddLoanKind(btn.dataset.loanType));
     });
 
     document.querySelectorAll('[data-loan-filter]').forEach(btn => {
@@ -5716,7 +5822,8 @@
 
     document.getElementById('btnAddLoan').addEventListener('click', () => {
       editingLoanId = null;
-      document.getElementById('modalAddLoanTitle').textContent = 'Catat Pinjam Galon / LPG';
+      document.getElementById('modalAddLoanTitle').textContent = 'Catat Pinjam / Titip';
+      setAddLoanKind('pinjam');
       populateLoanCustSelect('');
       document.getElementById('loanCustName').value = '';
       document.getElementById('loanDateInput').value = getTodayISO();
@@ -5733,7 +5840,8 @@
       if (!loan) return;
       editingLoanId = loanId;
       const b = loan.borrowed || {};
-      document.getElementById('modalAddLoanTitle').textContent = 'Edit Pinjam Galon / LPG';
+      document.getElementById('modalAddLoanTitle').textContent = 'Edit Pinjam / Titip';
+      setAddLoanKind(loan.type === 'titip' ? 'titip' : 'pinjam');
       populateLoanCustSelect(loan.customerName || '');
       document.getElementById('loanCustName').value = loan.customerName || '';
       document.getElementById('loanDateInput').value = loan.date || getTodayISO();
@@ -5766,6 +5874,7 @@
           if (aqua < retMap.aqua || cleo < retMap.cleo || club < retMap.club || lpg < retMap.lpg) {
             return showToast('Jumlah pinjam tidak boleh lebih kecil dari yang sudah kembali');
           }
+          loan.type = activeLoanKind;
           loan.customerName = name;
           loan.date = date;
           loan.borrowed = { aqua, cleo, club, lpg };
@@ -5778,6 +5887,7 @@
       } else {
         state.loanRecords.unshift({
           id: 'ln-' + Date.now(),
+          type: activeLoanKind,
           customerName: name,
           date,
           borrowed: { aqua, cleo, club, lpg },
@@ -5794,9 +5904,11 @@
       const loan = (state.loanRecords || []).find(l => l.id === loanId);
       if (!loan) return;
       const t = getLoanTotals(loan);
+      const isTitip = loan.type === 'titip';
+      const kindPill = isTitip ? '<span class="loan-kind-pill titip">Titip</span>' : '<span class="loan-kind-pill pinjam">Pinjam</span>';
       const statusBadge = t.totRem === 0
-        ? '<span class="loan-badge zero">Semua Kembali (Lunas)</span>'
-        : `<span class="loan-badge open">Sisa ${t.totRem} belum kembali</span>`;
+        ? '<span class="loan-badge zero">Selesai (0)</span>'
+        : `<span class="loan-badge open">Sisa ${t.totRem} ${isTitip ? 'belum diambil' : 'belum kembali'}</span>`;
 
       const summaryCards = LOAN_KEYS.map(x => {
         const bv = Number(t.b[x.key]) || 0;
@@ -5819,7 +5931,7 @@
             return `
               <div class="detail-hist-card">
                 <div style="font-weight:800;color:var(--text);">📅 ${formatDateLoan(ret.date)}</div>
-                <div style="color:var(--green);font-weight:700;margin-top:2px;">Dikembalikan: ${parts.join(', ')}</div>
+                <div style="color:var(--green);font-weight:700;margin-top:2px;">${isTitip ? 'Diambil' : 'Dikembalikan'}: ${parts.join(', ')}</div>
               </div>
             `;
           }).join('');
@@ -5827,7 +5939,7 @@
       document.getElementById('loanDetailContent').innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
           <div>
-            <div style="font-size:1.1rem;font-weight:900;">👤 ${escapeHtml(loan.customerName || '-')}</div>
+            <div style="font-size:1.1rem;font-weight:900;">👤 ${escapeHtml(loan.customerName || '-')}${kindPill}</div>
             <div style="font-size:0.85rem;color:var(--text-muted);font-weight:600;margin-top:2px;">Tgl Pinjam: ${formatDateLoan(loan.date)}</div>
           </div>
           ${statusBadge}
@@ -5841,7 +5953,7 @@
       const actionsEl = document.getElementById('loanDetailActions');
       actionsEl.innerHTML = `<button type="button" class="btn-cancel" data-close="modalLoanDetail">Tutup</button>` +
         `<button type="button" class="btn-outline" style="min-height:46px;border-color:var(--amber);color:var(--amber);" onclick="closeModal('modalLoanDetail');openEditLoanModal('${loan.id}')">Edit</button>` +
-        (t.totRem > 0 ? `<button type="button" class="btn-save" style="background:var(--green);" onclick="closeModal('modalLoanDetail');openReturnLoanModal('${loan.id}')">Kembalikan</button>` : '');
+        (t.totRem > 0 ? `<button type="button" class="btn-save" style="background:var(--green);" onclick="closeModal('modalLoanDetail');openReturnLoanModal('${loan.id}')">${isTitip ? 'Ambil' : 'Kembalikan'}</button>` : '');
       actionsEl.querySelectorAll('[data-close]').forEach(btn => {
         btn.addEventListener('click', () => closeModal(btn.dataset.close));
       });
@@ -5949,12 +6061,12 @@
     document.getElementById('btnCopyLoans').addEventListener('click', () => {
       const records = (state.loanRecords || []).filter(l => getLoanTotals(l).totRem > 0);
       if (records.length === 0) return showToast('Tidak ada pinjaman aktif');
-      const lines = ['REKAP PINJAMAN GALON & LPG', '--------------------------------'];
+      const lines = ['REKAP PINJAM & TITIP GALON / LPG', '--------------------------------'];
       records.forEach(l => {
         const t = getLoanTotals(l);
         const parts = [];
         LOAN_KEYS.forEach(x => { if (t.rem[x.key] > 0) parts.push(`${x.label}: ${t.rem[x.key]}`); });
-        lines.push(`- ${l.customerName} (${formatDateLoan(l.date)}): ${parts.join(', ')} (Sisa ${t.totRem})`);
+        lines.push(`- [${l.type === 'titip' ? 'Titip' : 'Pinjam'}] ${l.customerName} (${formatDateLoan(l.date)}): ${parts.join(', ')} (Sisa ${t.totRem})`);
       });
       copyText(lines.join('\n'), 'Rekap pinjaman berhasil disalin');
     });
