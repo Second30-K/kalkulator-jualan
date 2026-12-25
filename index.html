@@ -1308,6 +1308,135 @@
     }
 
     /* Table */
+    .sub-tab-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--border-light);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+
+    .sub-tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 8px;
+      border-radius: 9px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .sub-tab-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+    }
+
+    .loan-grid-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .loan-item-input {
+      background: var(--surface-soft);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+
+    .loan-item-input label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .loan-item-input input {
+      width: 100%;
+      text-align: center;
+      font-weight: 800;
+      padding: 8px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      background: #fff;
+    }
+
+    .loan-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .loan-kpi {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 8px 4px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .loan-kpi .lbl {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .loan-kpi .val {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--primary);
+    }
+
+    .loan-kpi.total .val {
+      color: var(--red);
+    }
+
+    .loan-table th, .loan-table td {
+      white-space: nowrap;
+      vertical-align: top;
+      padding: 9px 10px;
+      font-size: 0.84rem;
+    }
+
+    .loan-table td.ret-col {
+      white-space: normal;
+      min-width: 165px;
+      line-height: 1.35;
+    }
+
+    .loan-sub {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .loan-badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .loan-badge.zero {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .loan-badge.open {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
     .table-wrap {
       overflow-x: auto;
       border: 1px solid var(--border-light);
@@ -1867,6 +1996,12 @@
 
     <!-- ==================== VIEW: STOK BARANG ==================== -->
     <div id="viewStok" class="view-panel">
+      <div class="sub-tab-row" role="tablist" aria-label="Submenu Stok dan Pinjaman">
+        <button type="button" class="sub-tab-btn active" id="btnSubStok" data-stok-sub="stok">Stok Barang</button>
+        <button type="button" class="sub-tab-btn" id="btnSubPinjam" data-stok-sub="pinjam">Pinjam Galon / LPG</button>
+      </div>
+
+      <div id="stokSubPanel">
       <div class="stat-pair">
         <div class="stat-box green">
           <div class="stat-box-label" id="stockStatInLabel">Masuk Hari Ini</div>
@@ -1913,6 +2048,54 @@
         <span style="font-size:0.85rem;color:var(--text-muted);font-weight:700;" id="stockHistCount">0 catatan</span>
       </div>
       <div id="stockHistoryList" class="record-list"></div>
+      </div>
+
+      <div id="pinjamSubPanel" style="display:none;">
+        <div class="loan-kpi-grid" id="loanKpiGrid">
+          <div class="loan-kpi"><div class="lbl">Aqua</div><div class="val" id="loanSisaAqua">0</div></div>
+          <div class="loan-kpi"><div class="lbl">Cleo</div><div class="val" id="loanSisaCleo">0</div></div>
+          <div class="loan-kpi"><div class="lbl">Club</div><div class="val" id="loanSisaClub">0</div></div>
+          <div class="loan-kpi"><div class="lbl">LPG</div><div class="val" id="loanSisaLpg">0</div></div>
+          <div class="loan-kpi total"><div class="lbl">Total</div><div class="val" id="loanSisaTotal">0</div></div>
+        </div>
+
+        <div class="section-header" style="margin-top:4px;">
+          <h2 class="section-title">Pinjam Galon / LPG</h2>
+          <div style="display:flex;gap:6px;">
+            <button type="button" id="btnCopyLoans" class="btn-outline" style="min-height:38px;padding:4px 10px;font-size:0.84rem;">Salin</button>
+            <button type="button" id="btnAddLoan" class="btn-primary-big" style="min-height:38px;padding:4px 12px;font-size:0.86rem;">+ Pinjam</button>
+          </div>
+        </div>
+
+        <div class="filter-row" role="group" aria-label="Filter status pinjaman">
+          <button type="button" class="filter-chip active" data-loan-filter="all">Semua</button>
+          <button type="button" class="filter-chip" data-loan-filter="open">Belum Kembali</button>
+          <button type="button" class="filter-chip" data-loan-filter="done">Sudah Kembali</button>
+        </div>
+
+        <div class="table-wrap" style="background:var(--surface);margin-top:8px;">
+          <table class="loan-table" style="min-width:780px;">
+            <thead>
+              <tr>
+                <th>Pelanggan</th>
+                <th>Tgl Pinjam</th>
+                <th class="num">Aqua</th>
+                <th class="num">Cleo</th>
+                <th class="num">Club</th>
+                <th class="num">LPG</th>
+                <th class="num">Total Pinjam</th>
+                <th>Pengembalian (Tgl &amp; Barang)</th>
+                <th class="num">Sisa Pinjam</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="loanTableBody"></tbody>
+          </table>
+        </div>
+        <div style="font-size:0.78rem;color:var(--text-muted);margin-top:6px;">
+          Geser tabel ke samping untuk melihat semua kolom.
+        </div>
+      </div>
     </div>
 
     <!-- ==================== VIEW 2: PENGELUARAN ==================== -->
@@ -2029,6 +2212,20 @@
           <div class="summary-row">
             <span class="summary-label">Total Piutang Semua Pelanggan</span>
             <span class="summary-value" id="repTotalPiutang" style="color:var(--red);">Rp 0</span>
+          </div>
+          <div class="summary-row" style="margin-top:8px;border-top:1px dashed var(--border);padding-top:12px;">
+            <div style="min-width:0;">
+              <span class="summary-label" style="display:block;">Uang di Laci Hari Ini</span>
+              <span id="repDayDrawerMeta" style="display:block;font-size:0.74rem;font-weight:600;color:var(--text-muted);margin-top:2px;">Belum ada Mulai Hari</span>
+            </div>
+            <span class="summary-value" id="repDayDrawerCash" style="color:var(--text);">-</span>
+          </div>
+          <div class="summary-row highlight-round" id="repDayFinalModalRow" style="margin-top:6px;">
+            <div style="min-width:0;">
+              <span class="summary-label" style="display:block;">Modal Akhir</span>
+              <span style="display:block;font-size:0.74rem;font-weight:600;color:#0c4a6e;opacity:0.85;margin-top:2px;">Uang di Laci − Keuntungan Bersih</span>
+            </div>
+            <span class="summary-value" id="repDayFinalModal">-</span>
           </div>
         </section>
 
@@ -2549,6 +2746,85 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+  <!-- MODAL: CATAT PINJAMAN GALON / LPG -->
+  <div id="modalAddLoan" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalAddLoanTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalAddLoanTitle" class="modal-title">Catat Pinjam Galon / LPG</h3>
+        <button type="button" class="btn-close" data-close="modalAddLoan" aria-label="Tutup">×</button>
+      </div>
+      <form id="formAddLoan">
+        <div class="field">
+          <label for="loanCustSelect">Pilih Pelanggan yang Ada (Opsional)</label>
+          <select id="loanCustSelect" style="width:100%;min-height:46px;border:1.5px solid var(--border);border-radius:12px;padding:8px 10px;background:#fff;font-weight:600;">
+            <option value="">-- Pilih atau ketik manual di bawah --</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="loanCustName">Nama Pelanggan *</label>
+          <input type="text" id="loanCustName" placeholder="Ketik nama pelanggan..." required>
+        </div>
+        <div class="field">
+          <label for="loanDateInput">Tanggal Peminjaman</label>
+          <input type="date" id="loanDateInput" required>
+        </div>
+        <div class="field">
+          <label>Jumlah Barang yang Dipinjam</label>
+          <div class="loan-grid-inputs">
+            <div class="loan-item-input">
+              <label for="loanQtyAqua">Aqua</label>
+              <input type="number" id="loanQtyAqua" min="0" value="0" inputmode="numeric">
+            </div>
+            <div class="loan-item-input">
+              <label for="loanQtyCleo">Cleo</label>
+              <input type="number" id="loanQtyCleo" min="0" value="0" inputmode="numeric">
+            </div>
+            <div class="loan-item-input">
+              <label for="loanQtyClub">Club</label>
+              <input type="number" id="loanQtyClub" min="0" value="0" inputmode="numeric">
+            </div>
+            <div class="loan-item-input">
+              <label for="loanQtyLpg">LPG</label>
+              <input type="number" id="loanQtyLpg" min="0" value="0" inputmode="numeric">
+            </div>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" data-close="modalAddLoan">Batal</button>
+          <button type="submit" class="btn-save">Simpan Pinjaman</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PENGEMBALIAN BARANG -->
+  <div id="modalReturnLoan" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalReturnLoanTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalReturnLoanTitle" class="modal-title">Pengembalian Galon / LPG</h3>
+        <button type="button" class="btn-close" data-close="modalReturnLoan" aria-label="Tutup">×</button>
+      </div>
+      <div id="returnLoanHeaderInfo" style="font-size:0.9rem;color:var(--text-muted);margin-bottom:10px;font-weight:600;"></div>
+      <form id="formReturnLoan">
+        <div class="field">
+          <label for="returnDateInput">Tanggal Pengembalian</label>
+          <input type="date" id="returnDateInput" required>
+        </div>
+        <div class="field">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+            <label style="margin:0;">Barang yang Dikembalikan</label>
+            <button type="button" id="btnReturnAllQuick" class="btn-outline" style="min-height:30px;padding:2px 8px;font-size:0.78rem;">Kembalikan Semua</button>
+          </div>
+          <div class="loan-grid-inputs" id="returnInputsGrid"></div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" data-close="modalReturnLoan">Batal</button>
+          <button type="submit" class="btn-save" style="background:var(--green);">Simpan Kembali</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEY = 'hitung_penjualan_offline_v1';
 
@@ -2687,12 +2963,16 @@
         stockHistory: [],
         hideProfitModal: false,
         activeShift: null,
-        shiftHistory: []
+        shiftHistory: [],
+        loanRecords: []
       };
     }
 
     let state = loadState();
     let activeTab = 'kasir';         // 'kasir' | 'pengeluaran' | 'laporan'
+    let stokSubTab = 'stok';         // 'stok' | 'pinjam'
+    let loanFilter = 'all';          // 'all' | 'open' | 'done'
+    let activeReturnLoanId = null;
     let expFilter = 'today';         // 'today' | 'month' | 'all'
     let stockFilter = 'today';       // 'today' | 'month' | 'all'
     let activeStockItemId = null;
@@ -2723,6 +3003,7 @@
         if (typeof parsed.hideProfitModal !== 'boolean') parsed.hideProfitModal = false;
         if (!Array.isArray(parsed.shiftHistory)) parsed.shiftHistory = [];
         if (parsed.activeShift === undefined) parsed.activeShift = null;
+        if (!Array.isArray(parsed.loanRecords)) parsed.loanRecords = [];
         parsed.expenses.forEach(e => { if (!e.source) e.source = 'modal'; });
         parsed.customers.forEach(c => { if (!Number.isFinite(Number(c.utang))) c.utang = 0; });
         return parsed;
@@ -2915,10 +3196,10 @@
         document.body.style.paddingBottom = '148px';
         renderKasir();
       } else if (tab === 'stok') {
-        titleEl.textContent = 'Keluar Masuk Barang';
-        subEl.textContent = 'Pantau stok & rekapan harian';
+        titleEl.textContent = stokSubTab === 'pinjam' ? 'Pinjam Galon / LPG' : 'Keluar Masuk Barang';
+        subEl.textContent = stokSubTab === 'pinjam' ? 'Catat pinjaman & pengembalian' : 'Pantau stok & rekapan harian';
         document.body.style.paddingBottom = '96px';
-        renderStock();
+        applyStokSubTab(stokSubTab);
       } else if (tab === 'pengeluaran') {
         titleEl.textContent = 'Catat Pengeluaran';
         subEl.textContent = 'Biaya harian & operasional usaha';
@@ -3287,6 +3568,36 @@
       document.getElementById('repDayCashIn').textContent = formatRp(paidFromTx + debtPaymentsToday);
       document.getElementById('repTotalPiutang').textContent = formatRp(totalPiutangAll);
 
+      const drawerEl = document.getElementById('repDayDrawerCash');
+      const drawerMetaEl = document.getElementById('repDayDrawerMeta');
+      const finalModalEl = document.getElementById('repDayFinalModal');
+      let drawerCash = null;
+      let openCashInfo = 0;
+      let drawerLabel = 'Belum ada Mulai Hari';
+      if (state.activeShift && state.activeShift.date === reportDate) {
+        const sc = calcShiftCash();
+        drawerCash = sc.expectedCash;
+        openCashInfo = sc.openCash;
+        drawerLabel = `Kasir aktif • Modal awal: ${formatRp(openCashInfo)}`;
+      } else {
+        const closedForDate = (state.shiftHistory || []).filter(sh => sh.date === reportDate);
+        if (closedForDate.length > 0) {
+          const lastSh = closedForDate[closedForDate.length - 1];
+          drawerCash = Number(lastSh.actualCash) || 0;
+          openCashInfo = Number(lastSh.openCash) || 0;
+          drawerLabel = `Kasir tutup • Modal awal: ${formatRp(openCashInfo)}`;
+        }
+      }
+      if (drawerCash !== null) {
+        drawerEl.textContent = formatRp(drawerCash);
+        drawerMetaEl.textContent = drawerLabel;
+        finalModalEl.textContent = formatRp(drawerCash - netProfit);
+      } else {
+        drawerEl.textContent = '-';
+        drawerMetaEl.textContent = 'Belum ada Mulai Hari pada tanggal ini';
+        finalModalEl.textContent = '-';
+      }
+
       document.getElementById('repDayTxCount').textContent = txs.length + ' transaksi';
       const txListEl = document.getElementById('repDayTxList');
       if (txs.length === 0) {
@@ -3544,6 +3855,20 @@
         `  - Dari Modal/Laci   : ${formatRp(expModal)}`,
         `  - Dari Untung       : ${formatRp(expUntung)}`,
         `KEUNTUNGAN BERSIH     : ${formatRp(netProfit)}`,
+        ...(function() {
+          let dc = null;
+          if (state.activeShift && state.activeShift.date === reportDate) {
+            dc = calcShiftCash().expectedCash;
+          } else {
+            const cfd = (state.shiftHistory || []).filter(sh => sh.date === reportDate);
+            if (cfd.length > 0) dc = Number(cfd[cfd.length - 1].actualCash) || 0;
+          }
+          if (dc === null) return [];
+          return [
+            `Uang di Laci          : ${formatRp(dc)}`,
+            `MODAL AKHIR           : ${formatRp(dc - netProfit)}`
+          ];
+        })(),
         '----------------------------------------'
       ];
       if (txs.length > 0) {
@@ -4636,6 +4961,21 @@
           { name: 'Stok Saat Ini', headers: ['Barang', 'Stok Akhir'], rows: stockBalRows },
           { name: 'Riwayat Stok', headers: ['Tanggal', 'Jam', 'Barang', 'Jenis', 'Jumlah', 'Keterangan'], rows: stockRows },
           { name: 'Riwayat Laci', headers: ['Tanggal', 'Jam Buka', 'Jam Tutup', 'Modal Awal', 'Uang Masuk', 'Keluar Modal', 'Keluar Untung', 'Seharusnya', 'Fisik Laci', 'Selisih', 'Catatan'], rows: shiftRows },
+          { name: 'Pinjam Galon LPG', headers: ['Pelanggan', 'Tgl Pinjam', 'Aqua', 'Cleo', 'Club', 'LPG', 'Total Pinjam', 'Total Kembali', 'Sisa Pinjam', 'Riwayat Kembali'], rows: (state.loanRecords || []).map(l => {
+            const b = l.borrowed || {};
+            const r = getLoanReturnedMap(l);
+            const totB = (Number(b.aqua)||0) + (Number(b.cleo)||0) + (Number(b.club)||0) + (Number(b.lpg)||0);
+            const totR = (r.aqua||0) + (r.cleo||0) + (r.club||0) + (r.lpg||0);
+            const histTxt = (l.returns || []).map(ret => {
+              const parts = [];
+              if (ret.items.aqua) parts.push('Aqua ' + ret.items.aqua);
+              if (ret.items.cleo) parts.push('Cleo ' + ret.items.cleo);
+              if (ret.items.club) parts.push('Club ' + ret.items.club);
+              if (ret.items.lpg) parts.push('LPG ' + ret.items.lpg);
+              return `${ret.date}: ${parts.join(', ')}`;
+            }).join(' | ');
+            return [l.customerName || '', l.date || '', Number(b.aqua)||0, Number(b.cleo)||0, Number(b.club)||0, Number(b.lpg)||0, totB, totR, Math.max(0, totB - totR), histTxt];
+          }) },
           { name: 'Daftar Harga', headers: ['Pelanggan', 'Produk', 'Harga Jual', 'Modal Satuan'], rows: priceRows }
         ]);
 
@@ -5004,6 +5344,259 @@
       backdrop.addEventListener('click', (e) => {
         if (e.target === backdrop) backdrop.classList.remove('open');
       });
+    });
+
+    // ==================== PINJAM GALON / LPG ====================
+    const LOAN_KEYS = [
+      { key: 'aqua', label: 'Aqua' },
+      { key: 'cleo', label: 'Cleo' },
+      { key: 'club', label: 'Club' },
+      { key: 'lpg', label: 'LPG' }
+    ];
+
+    function getLoanReturnedMap(loan) {
+      const map = { aqua: 0, cleo: 0, club: 0, lpg: 0 };
+      (loan.returns || []).forEach(ret => {
+        const it = ret.items || {};
+        map.aqua += Number(it.aqua) || 0;
+        map.cleo += Number(it.cleo) || 0;
+        map.club += Number(it.club) || 0;
+        map.lpg += Number(it.lpg) || 0;
+      });
+      return map;
+    }
+
+    function getLoanTotals(loan) {
+      const b = loan.borrowed || {};
+      const r = getLoanReturnedMap(loan);
+      const totB = (Number(b.aqua)||0) + (Number(b.cleo)||0) + (Number(b.club)||0) + (Number(b.lpg)||0);
+      const totR = r.aqua + r.cleo + r.club + r.lpg;
+      const rem = {
+        aqua: Math.max(0, (Number(b.aqua)||0) - r.aqua),
+        cleo: Math.max(0, (Number(b.cleo)||0) - r.cleo),
+        club: Math.max(0, (Number(b.club)||0) - r.club),
+        lpg: Math.max(0, (Number(b.lpg)||0) - r.lpg)
+      };
+      return { b, r, rem, totB, totR, totRem: Math.max(0, totB - totR) };
+    }
+
+    function applyStokSubTab(sub) {
+      stokSubTab = sub;
+      document.getElementById('btnSubStok').classList.toggle('active', sub === 'stok');
+      document.getElementById('btnSubPinjam').classList.toggle('active', sub === 'pinjam');
+      document.getElementById('stokSubPanel').style.display = sub === 'stok' ? 'block' : 'none';
+      document.getElementById('pinjamSubPanel').style.display = sub === 'pinjam' ? 'block' : 'none';
+      if (activeTab === 'stok') {
+        document.getElementById('headerTitle').textContent = sub === 'pinjam' ? 'Pinjam Galon / LPG' : 'Keluar Masuk Barang';
+        document.getElementById('headerSubtitle').textContent = sub === 'pinjam' ? 'Catat pinjaman & pengembalian' : 'Pantau stok & rekapan harian';
+      }
+      if (sub === 'pinjam') renderLoans();
+      else renderStock();
+    }
+
+    function renderLoans() {
+      const records = state.loanRecords || [];
+      const sumRem = { aqua: 0, cleo: 0, club: 0, lpg: 0, total: 0 };
+      records.forEach(l => {
+        const t = getLoanTotals(l);
+        sumRem.aqua += t.rem.aqua;
+        sumRem.cleo += t.rem.cleo;
+        sumRem.club += t.rem.club;
+        sumRem.lpg += t.rem.lpg;
+        sumRem.total += t.totRem;
+      });
+      document.getElementById('loanSisaAqua').textContent = sumRem.aqua;
+      document.getElementById('loanSisaCleo').textContent = sumRem.cleo;
+      document.getElementById('loanSisaClub').textContent = sumRem.club;
+      document.getElementById('loanSisaLpg').textContent = sumRem.lpg;
+      document.getElementById('loanSisaTotal').textContent = sumRem.total;
+
+      const filtered = records.filter(l => {
+        const t = getLoanTotals(l);
+        if (loanFilter === 'open') return t.totRem > 0;
+        if (loanFilter === 'done') return t.totRem === 0;
+        return true;
+      });
+
+      const tbody = document.getElementById('loanTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;color:var(--text-muted);padding:18px;">Belum ada catatan pinjaman galon / LPG.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(l => {
+        const t = getLoanTotals(l);
+        const cellItem = (k) => {
+          const bv = Number(t.b[k]) || 0;
+          const rv = t.r[k] || 0;
+          if (bv === 0) return '<span style="color:#94a3b8;">-</span>';
+          if (rv > 0) return `<strong>${bv}</strong><span class="loan-sub">kembali ${rv}</span>`;
+          return `<strong>${bv}</strong>`;
+        };
+        const retHtml = (l.returns || []).length === 0
+          ? '<span style="color:#94a3b8;">Belum ada</span>'
+          : (l.returns || []).map(ret => {
+              const parts = [];
+              LOAN_KEYS.forEach(x => { if (ret.items && ret.items[x.key]) parts.push(`${x.label} ${ret.items[x.key]}`); });
+              return `<div style="margin-bottom:3px;"><strong>${formatDateShort(ret.date)}</strong>: ${parts.join(', ')}</div>`;
+            }).join('');
+        const remBadge = t.totRem === 0
+          ? '<span class="loan-badge zero">0 (Lunas)</span>'
+          : `<span class="loan-badge open">${t.totRem}</span>`;
+        return `
+          <tr>
+            <td><strong>${escapeHtml(l.customerName || '-')}</strong></td>
+            <td>${formatDateShort(l.date)}</td>
+            <td class="num">${cellItem('aqua')}</td>
+            <td class="num">${cellItem('cleo')}</td>
+            <td class="num">${cellItem('club')}</td>
+            <td class="num">${cellItem('lpg')}</td>
+            <td class="num"><strong>${t.totB}</strong></td>
+            <td class="ret-col">${retHtml}</td>
+            <td class="num">${remBadge}</td>
+            <td>
+              <div style="display:flex;gap:4px;">
+                ${t.totRem > 0 ? `<button type="button" class="btn-outline" style="min-height:30px;padding:3px 8px;font-size:0.78rem;color:var(--green);border-color:var(--green);" onclick="openReturnLoanModal('${l.id}')">Kembalikan</button>` : ''}
+                <button type="button" class="btn-outline" style="min-height:30px;padding:3px 8px;font-size:0.78rem;color:var(--red);border-color:var(--red-border);" onclick="deleteLoanRecord('${l.id}')">Hapus</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function formatDateShort(iso) {
+      if (!iso) return '-';
+      const parts = iso.split('-');
+      if (parts.length !== 3) return iso;
+      const bln = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+      return `${parseInt(parts[2], 10)} ${bln[parseInt(parts[1], 10) - 1]}`;
+    }
+
+    document.querySelectorAll('[data-stok-sub]').forEach(btn => {
+      btn.addEventListener('click', () => applyStokSubTab(btn.dataset.stokSub));
+    });
+
+    document.querySelectorAll('[data-loan-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        loanFilter = btn.dataset.loanFilter;
+        document.querySelectorAll('[data-loan-filter]').forEach(b => b.classList.toggle('active', b === btn));
+        renderLoans();
+      });
+    });
+
+    document.getElementById('btnAddLoan').addEventListener('click', () => {
+      const sel = document.getElementById('loanCustSelect');
+      sel.innerHTML = '<option value="">-- Pilih atau ketik manual di bawah --</option>' +
+        (state.customers || []).map(c => `<option value="${escapeHtml(c.nama)}">${escapeHtml(c.nama)}</option>`).join('');
+      sel.value = '';
+      document.getElementById('loanCustName').value = '';
+      document.getElementById('loanDateInput').value = getTodayISO();
+      document.getElementById('loanQtyAqua').value = '0';
+      document.getElementById('loanQtyCleo').value = '0';
+      document.getElementById('loanQtyClub').value = '0';
+      document.getElementById('loanQtyLpg').value = '0';
+      openModal('modalAddLoan');
+    });
+
+    document.getElementById('loanCustSelect').addEventListener('change', (e) => {
+      if (e.target.value) document.getElementById('loanCustName').value = e.target.value;
+    });
+
+    document.getElementById('formAddLoan').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('loanCustName').value.trim();
+      const date = document.getElementById('loanDateInput').value || getTodayISO();
+      const aqua = Math.max(0, parseInt(document.getElementById('loanQtyAqua').value, 10) || 0);
+      const cleo = Math.max(0, parseInt(document.getElementById('loanQtyCleo').value, 10) || 0);
+      const club = Math.max(0, parseInt(document.getElementById('loanQtyClub').value, 10) || 0);
+      const lpg = Math.max(0, parseInt(document.getElementById('loanQtyLpg').value, 10) || 0);
+      if (!name) return showToast('Nama pelanggan wajib diisi');
+      if (aqua + cleo + club + lpg === 0) return showToast('Isi minimal 1 barang yang dipinjam');
+      state.loanRecords.unshift({
+        id: 'ln-' + Date.now(),
+        customerName: name,
+        date,
+        borrowed: { aqua, cleo, club, lpg },
+        returns: []
+      });
+      saveState();
+      closeModal('modalAddLoan');
+      renderLoans();
+      showToast('Peminjaman berhasil disimpan');
+    });
+
+    window.openReturnLoanModal = function(loanId) {
+      const loan = (state.loanRecords || []).find(l => l.id === loanId);
+      if (!loan) return;
+      activeReturnLoanId = loanId;
+      const t = getLoanTotals(loan);
+      document.getElementById('returnLoanHeaderInfo').textContent = `${loan.customerName} (Pinjam: ${formatDateShort(loan.date)}) • Sisa total: ${t.totRem}`;
+      document.getElementById('returnDateInput').value = getTodayISO();
+      const grid = document.getElementById('returnInputsGrid');
+      grid.innerHTML = LOAN_KEYS.map(x => {
+        const rem = t.rem[x.key];
+        return `
+          <div class="loan-item-input" style="${rem === 0 ? 'opacity:0.5;' : ''}">
+            <label for="retQty_${x.key}">${x.label} (sisa ${rem})</label>
+            <input type="number" id="retQty_${x.key}" data-rem="${rem}" min="0" max="${rem}" value="0" ${rem === 0 ? 'disabled' : ''} inputmode="numeric">
+          </div>
+        `;
+      }).join('');
+      openModal('modalReturnLoan');
+    };
+
+    document.getElementById('btnReturnAllQuick').addEventListener('click', () => {
+      LOAN_KEYS.forEach(x => {
+        const inp = document.getElementById('retQty_' + x.key);
+        if (inp && !inp.disabled) inp.value = inp.dataset.rem || '0';
+      });
+    });
+
+    document.getElementById('formReturnLoan').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const loan = (state.loanRecords || []).find(l => l.id === activeReturnLoanId);
+      if (!loan) return;
+      const t = getLoanTotals(loan);
+      const date = document.getElementById('returnDateInput').value || getTodayISO();
+      const items = {};
+      let sum = 0;
+      LOAN_KEYS.forEach(x => {
+        const inp = document.getElementById('retQty_' + x.key);
+        const val = inp ? Math.min(t.rem[x.key], Math.max(0, parseInt(inp.value, 10) || 0)) : 0;
+        if (val > 0) { items[x.key] = val; sum += val; }
+      });
+      if (sum === 0) return showToast('Isi minimal 1 barang yang dikembalikan');
+      if (!Array.isArray(loan.returns)) loan.returns = [];
+      loan.returns.push({ date, items });
+      saveState();
+      closeModal('modalReturnLoan');
+      renderLoans();
+      showToast(`Pengembalian ${sum} barang tersimpan`);
+    });
+
+    window.deleteLoanRecord = function(loanId) {
+      const loan = (state.loanRecords || []).find(l => l.id === loanId);
+      if (!loan) return;
+      askConfirm('Hapus Catatan Pinjaman?', `Hapus catatan pinjaman milik ${loan.customerName}?`, () => {
+        state.loanRecords = state.loanRecords.filter(l => l.id !== loanId);
+        saveState();
+        renderLoans();
+        showToast('Catatan pinjaman dihapus');
+      });
+    };
+
+    document.getElementById('btnCopyLoans').addEventListener('click', () => {
+      const records = (state.loanRecords || []).filter(l => getLoanTotals(l).totRem > 0);
+      if (records.length === 0) return showToast('Tidak ada pinjaman aktif');
+      const lines = ['REKAP PINJAMAN GALON & LPG', '--------------------------------'];
+      records.forEach(l => {
+        const t = getLoanTotals(l);
+        const parts = [];
+        LOAN_KEYS.forEach(x => { if (t.rem[x.key] > 0) parts.push(`${x.label}: ${t.rem[x.key]}`); });
+        lines.push(`- ${l.customerName} (${formatDateShort(l.date)}): ${parts.join(', ')} (Sisa ${t.totRem})`);
+      });
+      copyText(lines.join('\n'), 'Rekap pinjaman berhasil disalin');
     });
 
     // Start
