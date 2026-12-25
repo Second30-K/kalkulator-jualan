@@ -3141,7 +3141,7 @@
       const expUntungOut = (state.expenses || [])
         .filter(e => e.source === 'untung' && (Number(e.createdAt) || 0) >= startTs)
         .reduce((s, e) => s + (Number(e.amount) || 0), 0);
-      const expectedCash = openCash + txIn + debtIn - expModalOut;
+      const expectedCash = openCash + txIn + debtIn - expModalOut - expUntungOut;
       return { openCash, txIn, debtIn, cashInTotal: txIn + debtIn, expModalOut, expUntungOut, expectedCash };
     }
 
@@ -4898,8 +4898,8 @@
           <div><span>Modal Awal Laci</span><strong>${formatRp(sc.openCash)}</strong></div>
           <div><span>Uang Masuk (Belanja + Cicilan)</span><strong style="color:var(--green);">+${formatRp(sc.cashInTotal)}</strong></div>
           <div><span>Pengeluaran dari Modal/Laci</span><strong style="color:var(--red);">-${formatRp(sc.expModalOut)}</strong></div>
+          ${sc.expUntungOut > 0 ? `<div><span>Pengeluaran dari Untung</span><strong style="color:var(--red);">-${formatRp(sc.expUntungOut)}</strong></div>` : ''}
           <div class="profit-line" style="color:var(--primary);"><span>Seharusnya di Laci</span><span>${formatRp(sc.expectedCash)}</span></div>
-          ${sc.expUntungOut > 0 ? `<div style="font-size:0.84rem;color:var(--text-muted);margin-top:4px;"><span>(Info) Ambil dari Untung:</span><strong>${formatRp(sc.expUntungOut)}</strong></div>` : ''}
         `;
         document.getElementById('inputShiftCloseCash').value = formatNumberInput(sc.expectedCash);
         document.getElementById('inputShiftNote').value = '';
