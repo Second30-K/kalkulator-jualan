@@ -2483,16 +2483,34 @@
             <span>Dari Modal/Laci: <strong style="white-space:nowrap;">Rp 0</strong></span>
             <span>Dari Untung: <strong style="white-space:nowrap;">Rp 0</strong></span>
           </div>
-          <div class="summary-row highlight-profit" id="repDayNetRow">
+          <div class="summary-row" id="repDayNetRow" style="background:var(--surface-soft);border:1px solid var(--border-light);border-radius:12px;padding:10px 12px;margin:8px 0 4px;">
             <div style="min-width:0;">
-              <span class="summary-label" style="display:block;">Keuntungan Bersih</span>
-              <span style="display:block;font-size:0.74rem;font-weight:600;color:var(--text-muted);margin-top:2px;">Dikurangi pengeluaran dari Untung saja</span>
+              <span class="summary-label" style="display:block;font-weight:700;color:var(--text-muted);">Keuntungan Bersih</span>
+              <span style="display:block;font-size:0.74rem;font-weight:600;color:var(--text-muted);margin-top:2px;">Untung catatan (termasuk yang masih utang)</span>
             </div>
-            <span class="summary-value" id="repDayNetProfit">Rp 0</span>
+            <span class="summary-value" id="repDayNetProfit" style="color:var(--text);font-weight:800;">Rp 0</span>
           </div>
           <div class="summary-row" style="margin-top:8px;border-top:1px dashed var(--border);padding-top:12px;">
             <span class="summary-label">Uang Masuk (Belanja + Cicilan)</span>
             <span class="summary-value" id="repDayCashIn" style="color:var(--primary);">Rp 0</span>
+          </div>
+          <div style="background:var(--surface-soft);border:1px solid var(--border-light);border-radius:12px;padding:10px 12px;margin:6px 0 8px;">
+            <div style="font-size:0.75rem;font-weight:800;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.3px;margin-bottom:6px;">Alokasi Modal Kembali Dulu</div>
+            <div class="summary-row" style="padding:4px 0;border-bottom:none;">
+              <span class="summary-label" style="font-size:0.9rem;">Modal Kembali (Hari Ini)</span>
+              <span class="summary-value" id="repDayModalRecovered" style="font-size:0.95rem;color:var(--text);">Rp 0</span>
+            </div>
+            <div class="summary-row" id="repDayRealizedRow" style="padding:10px 12px;margin:6px -4px;border-radius:10px;border:1.5px solid #86efac;background:var(--green-soft);">
+              <div style="min-width:0;">
+                <span class="summary-label" style="display:block;font-size:0.96rem;font-weight:800;color:#14532d;">Untung Terealisasi (Boleh Diambil)</span>
+                <span id="repDayRealizedHint" style="display:block;font-size:0.74rem;font-weight:600;color:#166534;margin-top:2px;">Sisa setelah modal transaksi kembali</span>
+              </div>
+              <span class="summary-value" id="repDayRealizedProfit" style="font-size:1.18rem;font-weight:900;color:var(--green);">Rp 0</span>
+            </div>
+            <div class="summary-row" style="padding:4px 0 0;border-bottom:none;">
+              <span class="summary-label" style="font-size:0.86rem;color:var(--text-muted);">Modal Belum Kembali (Semua)</span>
+              <span class="summary-value" id="repTotalModalUnrecovered" style="font-size:0.9rem;color:var(--amber);">Rp 0</span>
+            </div>
           </div>
           <div class="summary-row">
             <span class="summary-label">Total Piutang Semua Pelanggan</span>
@@ -2512,7 +2530,7 @@
           <div class="summary-row highlight-round" id="repDayFinalModalRow" style="margin-top:6px;">
             <div style="min-width:0;">
               <span class="summary-label" style="display:block;">Modal Akhir</span>
-              <span style="display:block;font-size:0.74rem;font-weight:600;color:#0c4a6e;opacity:0.85;margin-top:2px;">Uang di Laci − Keuntungan Bersih</span>
+              <span style="display:block;font-size:0.74rem;font-weight:600;color:#0c4a6e;opacity:0.85;margin-top:2px;">Uang di Laci − Untung Terealisasi</span>
             </div>
             <span class="summary-value" id="repDayFinalModal">-</span>
           </div>
@@ -3943,6 +3961,99 @@
       rowEl.classList.add(value < 0 ? 'highlight-loss' : 'highlight-profit');
     }
 
+    function computeModalFirstLedger(targetDate) {
+      const txMap = {};
+      const allTxs = [...(state.salesHistory || [])].sort((a, b) => {
+        if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+        return (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0);
+      });
+
+      let modalRecoveredDay = 0;
+      let realizedProfitDay = 0;
+      let unallocatedPaymentDay = 0;
+
+      allTxs.forEach(t => {
+        const grand = Math.max(0, Number(t.grandTotal) || 0);
+        const modal = Math.max(0, Number(t.totalModal) || 0);
+        const rawInitPaid = (t.paidAmount !== undefined ? Number(t.paidAmount) : grand) + (Number(t.depositUsed) || 0);
+        const initPaid = Math.min(grand, Math.max(0, rawInitPaid));
+        const initModal = Math.min(initPaid, modal);
+        const initProfit = Math.max(0, initPaid - modal);
+
+        txMap[t.id] = {
+          id: t.id,
+          date: t.date,
+          createdAt: Number(t.createdAt) || 0,
+          customerId: t.customerId,
+          grandTotal: grand,
+          totalModal: modal,
+          paidSoFar: initPaid,
+          modalRecovered: initModal,
+          realizedProfit: initProfit,
+          modalRemaining: Math.max(0, modal - initPaid),
+          debtRemaining: Math.max(0, grand - initPaid)
+        };
+
+        if (t.date === targetDate) {
+          modalRecoveredDay += initModal;
+          realizedProfitDay += initProfit;
+        }
+      });
+
+      const payments = (state.debtHistory || [])
+        .filter(d => d.type === 'bayar' && (Number(d.amount) || 0) > 0)
+        .sort((a, b) => {
+          if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+          return (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0);
+        });
+
+      payments.forEach(d => {
+        let remaining = Number(d.amount) || 0;
+        const custTxs = allTxs
+          .map(t => txMap[t.id])
+          .filter(x => x && x.customerId === d.customerId && x.paidSoFar < x.grandTotal);
+
+        for (let i = 0; i < custTxs.length && remaining > 0; i++) {
+          const x = custTxs[i];
+          const needed = x.grandTotal - x.paidSoFar;
+          const applied = Math.min(remaining, needed);
+          const prevPaid = x.paidSoFar;
+          const newPaid = prevPaid + applied;
+          const modalPart = Math.min(newPaid, x.totalModal) - Math.min(prevPaid, x.totalModal);
+          const profitPart = Math.max(0, newPaid - x.totalModal) - Math.max(0, prevPaid - x.totalModal);
+
+          x.paidSoFar = newPaid;
+          x.modalRecovered = Math.min(newPaid, x.totalModal);
+          x.realizedProfit = Math.max(0, newPaid - x.totalModal);
+          x.modalRemaining = Math.max(0, x.totalModal - newPaid);
+          x.debtRemaining = Math.max(0, x.grandTotal - newPaid);
+          remaining -= applied;
+
+          if (d.date === targetDate) {
+            modalRecoveredDay += modalPart;
+            realizedProfitDay += profitPart;
+          }
+        }
+
+        if (remaining > 0 && d.date === targetDate) {
+          unallocatedPaymentDay += remaining;
+        }
+      });
+
+      let modalUnrecoveredAll = 0;
+      Object.values(txMap).forEach(x => {
+        modalUnrecoveredAll += x.modalRemaining;
+      });
+
+      return {
+        txMap,
+        modalRecoveredDay,
+        realizedProfitDay,
+        unallocatedPaymentDay,
+        modalUnrecoveredAll
+      };
+    }
+
     function renderDailyReport() {
       const today = getTodayISO();
       document.getElementById('reportDateLabel').textContent = reportDate === today ? 'Hari Ini' : formatDateShort(reportDate);
@@ -3964,8 +4075,12 @@
       document.getElementById('repDayGrossProfit').textContent = formatRp(grossProfit);
       document.getElementById('repDayExpense').textContent = formatRp(totalExp);
       document.getElementById('repDayExpSplit').innerHTML = `<span>Dari Modal/Laci: <strong style="white-space:nowrap;">${formatRp(expModalDay)}</strong></span><span>Dari Untung: <strong style="white-space:nowrap;">${formatRp(expUntungDay)}</strong></span>`;
-      document.getElementById('repDayNetProfit').textContent = formatRp(netProfit);
-      applyNetRowStyle(document.getElementById('repDayNetRow'), netProfit);
+      const netProfitEl = document.getElementById('repDayNetProfit');
+      const netRowEl = document.getElementById('repDayNetRow');
+      netProfitEl.textContent = formatRp(netProfit);
+      netRowEl.style.background = netProfit < 0 ? 'var(--red-soft)' : 'var(--surface-soft)';
+      netRowEl.style.borderColor = netProfit < 0 ? 'var(--red)' : 'var(--border-light)';
+      netProfitEl.style.color = netProfit < 0 ? 'var(--red)' : 'var(--text)';
 
       const paidFromTx = txs.reduce((s, t) => s + (t.paidAmount !== undefined ? Number(t.paidAmount) : (Number(t.grandTotal) || 0)) + (Number(t.debtPaidFromOverpay) || 0), 0);
       const debtPaymentsToday = (state.debtHistory || [])
@@ -3973,7 +4088,40 @@
         .reduce((s, d) => s + (Number(d.amount) || 0), 0);
       const totalPiutangAll = state.customers.reduce((s, c) => s + Math.max(0, Number(c.utang) || 0), 0);
       const totalDepositAll = state.customers.reduce((s, c) => s + Math.max(0, -(Number(c.utang) || 0)), 0);
-      document.getElementById('repDayCashIn').textContent = formatRp(paidFromTx + debtPaymentsToday);
+      const cashInDay = paidFromTx + debtPaymentsToday;
+      document.getElementById('repDayCashIn').textContent = formatRp(cashInDay);
+      const mf = computeModalFirstLedger(reportDate);
+      const netRealizedProfitDay = Math.max(0, mf.realizedProfitDay - expUntungDay);
+      document.getElementById('repDayModalRecovered').textContent = formatRp(mf.modalRecoveredDay);
+      const realRow = document.getElementById('repDayRealizedRow');
+      const realValEl = document.getElementById('repDayRealizedProfit');
+      const realHintEl = document.getElementById('repDayRealizedHint');
+      realValEl.textContent = formatRp(netRealizedProfitDay);
+      if (netRealizedProfitDay > 0) {
+        realRow.style.background = 'var(--green-soft)';
+        realRow.style.borderColor = '#86efac';
+        realValEl.style.color = 'var(--green)';
+        realHintEl.style.color = '#166534';
+        let hint = expUntungDay > 0
+          ? `Untung cair ${formatRp(mf.realizedProfitDay)} − ambil untung ${formatRp(expUntungDay)}`
+          : 'Modal transaksi terkait sudah kembali';
+        if (mf.unallocatedPaymentDay > 0) hint += ` • Titip/utang lama: ${formatRp(mf.unallocatedPaymentDay)}`;
+        realHintEl.textContent = hint;
+      } else {
+        realRow.style.background = mf.modalRecoveredDay > 0 ? 'var(--amber-soft)' : '#ffffff';
+        realRow.style.borderColor = mf.modalRecoveredDay > 0 ? '#fcd34d' : 'var(--border-light)';
+        realValEl.style.color = mf.modalRecoveredDay > 0 ? 'var(--amber)' : 'var(--text-muted)';
+        realHintEl.style.color = mf.modalRecoveredDay > 0 ? '#92400e' : 'var(--text-muted)';
+        let hint = mf.realizedProfitDay > 0 && expUntungDay > 0
+          ? 'Untung terealisasi sudah terpakai pengeluaran untung'
+          : (mf.modalRecoveredDay > 0 ? 'Pembayaran baru menutup modal barang' : 'Belum ada untung terealisasi hari ini');
+        if (mf.unallocatedPaymentDay > 0) hint += ` • Titip/utang lama: ${formatRp(mf.unallocatedPaymentDay)}`;
+        realHintEl.textContent = hint;
+      }
+      const unrecEl = document.getElementById('repTotalModalUnrecovered');
+      unrecEl.textContent = formatRp(mf.modalUnrecoveredAll);
+      unrecEl.style.color = mf.modalUnrecoveredAll > 0 ? 'var(--amber)' : 'var(--text-muted)';
+
       document.getElementById('repTotalPiutang').textContent = formatRp(totalPiutangAll);
       document.getElementById('repTotalDeposit').textContent = formatRp(totalDepositAll);
 
@@ -4000,7 +4148,7 @@
       if (drawerCash !== null) {
         drawerEl.textContent = formatRp(drawerCash);
         drawerMetaEl.textContent = drawerLabel;
-        finalModalEl.textContent = formatRp(drawerCash - netProfit);
+        finalModalEl.textContent = formatRp(drawerCash - netRealizedProfitDay);
       } else {
         drawerEl.textContent = '-';
         drawerMetaEl.textContent = 'Belum ada Mulai Hari pada tanggal ini';
@@ -4014,16 +4162,40 @@
       } else {
         txListEl.innerHTML = [...txs].reverse().map(t => {
           const itemSummary = (t.items || []).map(i => `${escapeHtml(i.nama)} (${i.terjual})`).join(', ');
+          const txState = mf.txMap[t.id] || {
+            modalRecovered: Math.min(Number(t.grandTotal) || 0, Number(t.totalModal) || 0),
+            modalRemaining: 0,
+            realizedProfit: Number(t.profit) || 0,
+            debtRemaining: 0
+          };
+          const badgeColor = txState.realizedProfit > 0 ? 'green' : '';
+          const badgeStyle = txState.realizedProfit > 0 ? '' : 'color:var(--text-muted);';
+          const badgeSub = txState.debtRemaining > 0
+            ? `<div style="font-size:0.7rem;font-weight:700;color:var(--text-muted);text-align:right;">terealisasi</div>`
+            : '';
+          const statusParts = [`Modal kembali: <strong>${formatRp(txState.modalRecovered)}</strong>`];
+          if (txState.modalRemaining > 0) {
+            statusParts.push(`<strong style="color:var(--amber);">Belum kembali: ${formatRp(txState.modalRemaining)}</strong>`);
+          }
+          if (txState.debtRemaining > 0) {
+            statusParts.push(`<strong style="color:var(--red);">Sisa utang: ${formatRp(txState.debtRemaining)}</strong>`);
+          }
           return `<div class="record-card">
             <div class="record-top">
               <div>
                 <h3 class="record-title">👤 ${escapeHtml(t.customerName)}</h3>
                 <div class="record-meta">${t.time ? escapeHtml(t.time) + ' • ' : ''}${itemSummary || 'Transaksi'}</div>
               </div>
-              <div class="record-amount green">+${formatRp(t.profit)}</div>
+              <div style="text-align:right;flex-shrink:0;">
+                <div class="record-amount ${badgeColor}" style="${badgeStyle}">+${formatRp(txState.realizedProfit)}</div>
+                ${badgeSub}
+              </div>
+            </div>
+            <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;line-height:1.45;">
+              ${statusParts.join(' • ')}
             </div>
             <div class="record-bottom">
-              <span>Jual: <strong>${formatRp(t.grandTotal)}</strong> • Modal: ${formatRp(t.totalModal)}${(Number(t.debtAdded) || 0) > 0 ? ` • <strong style="color:var(--red);">Utang +${formatRp(t.debtAdded)}</strong>` : ''}</span>
+              <span>Jual: <strong>${formatRp(t.grandTotal)}</strong> • Modal: ${formatRp(t.totalModal)} • Untung potensi: ${formatRp(t.profit)}</span>
               <button type="button" class="btn-outline danger" data-del-tx="${escapeHtml(t.id)}" style="min-height:36px;padding:4px 10px;font-size:0.84rem;">Hapus</button>
             </div>
           </div>`;
@@ -4276,6 +4448,13 @@
         `  - Dari Untung       : ${formatRp(expUntung)}`,
         `KEUNTUNGAN BERSIH     : ${formatRp(netProfit)}`,
         ...(function() {
+          const mfCopy = computeModalFirstLedger(reportDate);
+          const realNetCopy = Math.max(0, mfCopy.realizedProfitDay - expUntung);
+          const out = [
+            `Modal Kembali (Hr Ini): ${formatRp(mfCopy.modalRecoveredDay)}`,
+            `UNTUNG BOLEH DIAMBIL  : ${formatRp(realNetCopy)}`,
+            `Modal Belum Kembali   : ${formatRp(mfCopy.modalUnrecoveredAll)}`
+          ];
           let dc = null;
           if (state.activeShift && state.activeShift.date === reportDate) {
             dc = calcShiftCash().expectedCash;
@@ -4283,11 +4462,11 @@
             const cfd = (state.shiftHistory || []).filter(sh => sh.date === reportDate);
             if (cfd.length > 0) dc = Number(cfd[cfd.length - 1].actualCash) || 0;
           }
-          if (dc === null) return [];
-          return [
-            `Uang di Laci          : ${formatRp(dc)}`,
-            `MODAL AKHIR           : ${formatRp(dc - netProfit)}`
-          ];
+          if (dc !== null) {
+            out.push(`Uang di Laci          : ${formatRp(dc)}`);
+            out.push(`MODAL AKHIR           : ${formatRp(dc - realNetCopy)}`);
+          }
+          return out;
         })(),
         '----------------------------------------'
       ];
