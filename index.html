@@ -2519,7 +2519,7 @@
           <div class="summary-row highlight-round" id="repDayFinalModalRow" style="margin-top:6px;">
             <div style="min-width:0;">
               <span class="summary-label" style="display:block;">Modal Akhir</span>
-              <span style="display:block;font-size:0.74rem;font-weight:600;color:#0c4a6e;opacity:0.85;margin-top:2px;">Uang di Laci − Keuntungan Bersih</span>
+              <span style="display:block;font-size:0.74rem;font-weight:600;color:#0c4a6e;opacity:0.85;margin-top:2px;">Uang di Laci − Untung Aman Diambil</span>
             </div>
             <span class="summary-value" id="repDayFinalModal">-</span>
           </div>
@@ -3986,7 +3986,9 @@
       const safeValEl = document.getElementById('repDaySafeCash');
       const safeHintEl = document.getElementById('repDaySafeCashHint');
       const untungTunaiKotor = Math.max(0, cashInDay - modal);
-      const safeToTake = Math.max(0, untungTunaiKotor - expUntungDay);
+      const safeRaw = Math.max(0, untungTunaiKotor - expUntungDay);
+      const safeToTake = Math.max(0, Math.min(netProfit, safeRaw));
+      const extraToModal = Math.max(0, cashInDay - revenue);
       safeValEl.textContent = formatRp(safeToTake);
       if (cashInDay < modal) {
         const kurangModal = modal - cashInDay;
@@ -3998,15 +4000,19 @@
         safeRow.style.background = 'var(--green-soft)';
         safeValEl.style.color = 'var(--green)';
         safeHintEl.style.color = '#166534';
-        safeHintEl.textContent = expUntungDay > 0
-          ? `Uang masuk − modal − ambil untung (${formatRp(expUntungDay)})`
-          : 'Uang masuk sudah menutup modal barang';
+        if (extraToModal > 0) {
+          safeHintEl.textContent = `Maksimal sebesar Untung Bersih • +${formatRp(extraToModal)} simpan ke modal`;
+        } else {
+          safeHintEl.textContent = expUntungDay > 0
+            ? `Sisa untung setelah ambil ${formatRp(expUntungDay)}`
+            : 'Uang masuk sudah menutup modal barang';
+        }
       } else {
         safeRow.style.background = 'var(--surface-soft)';
         safeValEl.style.color = 'var(--text-muted)';
         safeHintEl.style.color = 'var(--text-muted)';
         safeHintEl.textContent = modal === 0 && cashInDay === 0
-          ? 'Belum ada transaksi hari ini'
+          ? (extraToModal > 0 ? `+${formatRp(extraToModal)} cicilan/titip → simpan ke modal` : 'Belum ada transaksi hari ini')
           : 'Untung tunai sudah terpakai pengeluaran untung';
       }
       document.getElementById('repTotalPiutang').textContent = formatRp(totalPiutangAll);
@@ -4035,7 +4041,7 @@
       if (drawerCash !== null) {
         drawerEl.textContent = formatRp(drawerCash);
         drawerMetaEl.textContent = drawerLabel;
-        finalModalEl.textContent = formatRp(drawerCash - netProfit);
+        finalModalEl.textContent = formatRp(drawerCash - safeToTake);
       } else {
         drawerEl.textContent = '-';
         drawerMetaEl.textContent = 'Belum ada Mulai Hari pada tanggal ini';
@@ -4314,7 +4320,7 @@
           const pTx = txs.reduce((s, t) => s + (t.paidAmount !== undefined ? Number(t.paidAmount) : (Number(t.grandTotal) || 0)) + (Number(t.debtPaidFromOverpay) || 0), 0);
           const dPay = (state.debtHistory || []).filter(d => d.type === 'bayar' && !d.fromOverpay && d.date === reportDate).reduce((s, d) => s + (Number(d.amount) || 0), 0);
           const cIn = pTx + dPay;
-          const safe = Math.max(0, Math.max(0, cIn - modal) - expUntung);
+          const safe = Math.max(0, Math.min(netProfit, Math.max(0, Math.max(0, cIn - modal) - expUntung)));
           return [`Untung Aman Diambil   : ${formatRp(safe)}`];
         })(),
         ...(function() {
