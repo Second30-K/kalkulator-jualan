@@ -2494,13 +2494,6 @@
             <span class="summary-label">Uang Masuk (Belanja + Cicilan)</span>
             <span class="summary-value" id="repDayCashIn" style="color:var(--primary);">Rp 0</span>
           </div>
-          <div class="summary-row" id="repDaySafeCashRow" style="background:var(--surface-soft);margin:4px -8px;padding:10px 10px;border-radius:10px;border-bottom:none;">
-            <div style="min-width:0;">
-              <span class="summary-label" style="display:block;color:var(--text);font-weight:800;">Untung Aman Diambil (Tunai)</span>
-              <span id="repDaySafeCashHint" style="display:block;font-size:0.74rem;font-weight:600;color:var(--text-muted);margin-top:2px;">Uang masuk − modal barang − ambil untung</span>
-            </div>
-            <span class="summary-value" id="repDaySafeCash" style="color:var(--green);">Rp 0</span>
-          </div>
           <div class="summary-row">
             <span class="summary-label">Total Piutang Semua Pelanggan</span>
             <span class="summary-value" id="repTotalPiutang" style="color:var(--red);">Rp 0</span>
@@ -2519,7 +2512,7 @@
           <div class="summary-row highlight-round" id="repDayFinalModalRow" style="margin-top:6px;">
             <div style="min-width:0;">
               <span class="summary-label" style="display:block;">Modal Akhir</span>
-              <span style="display:block;font-size:0.74rem;font-weight:600;color:#0c4a6e;opacity:0.85;margin-top:2px;">Uang di Laci − Untung Aman Diambil</span>
+              <span style="display:block;font-size:0.74rem;font-weight:600;color:#0c4a6e;opacity:0.85;margin-top:2px;">Uang di Laci − Keuntungan Bersih</span>
             </div>
             <span class="summary-value" id="repDayFinalModal">-</span>
           </div>
@@ -3980,41 +3973,7 @@
         .reduce((s, d) => s + (Number(d.amount) || 0), 0);
       const totalPiutangAll = state.customers.reduce((s, c) => s + Math.max(0, Number(c.utang) || 0), 0);
       const totalDepositAll = state.customers.reduce((s, c) => s + Math.max(0, -(Number(c.utang) || 0)), 0);
-      const cashInDay = paidFromTx + debtPaymentsToday;
-      document.getElementById('repDayCashIn').textContent = formatRp(cashInDay);
-      const safeRow = document.getElementById('repDaySafeCashRow');
-      const safeValEl = document.getElementById('repDaySafeCash');
-      const safeHintEl = document.getElementById('repDaySafeCashHint');
-      const untungTunaiKotor = Math.max(0, cashInDay - modal);
-      const safeRaw = Math.max(0, untungTunaiKotor - expUntungDay);
-      const safeToTake = Math.max(0, Math.min(netProfit, safeRaw));
-      const extraToModal = Math.max(0, cashInDay - revenue);
-      safeValEl.textContent = formatRp(safeToTake);
-      if (cashInDay < modal) {
-        const kurangModal = modal - cashInDay;
-        safeRow.style.background = 'var(--amber-soft)';
-        safeValEl.style.color = 'var(--amber)';
-        safeHintEl.style.color = '#92400e';
-        safeHintEl.textContent = `Belum tutup modal barang (kurang ${formatRp(kurangModal)})`;
-      } else if (safeToTake > 0) {
-        safeRow.style.background = 'var(--green-soft)';
-        safeValEl.style.color = 'var(--green)';
-        safeHintEl.style.color = '#166534';
-        if (extraToModal > 0) {
-          safeHintEl.textContent = `Maksimal sebesar Untung Bersih • +${formatRp(extraToModal)} simpan ke modal`;
-        } else {
-          safeHintEl.textContent = expUntungDay > 0
-            ? `Sisa untung setelah ambil ${formatRp(expUntungDay)}`
-            : 'Uang masuk sudah menutup modal barang';
-        }
-      } else {
-        safeRow.style.background = 'var(--surface-soft)';
-        safeValEl.style.color = 'var(--text-muted)';
-        safeHintEl.style.color = 'var(--text-muted)';
-        safeHintEl.textContent = modal === 0 && cashInDay === 0
-          ? (extraToModal > 0 ? `+${formatRp(extraToModal)} cicilan/titip → simpan ke modal` : 'Belum ada transaksi hari ini')
-          : 'Untung tunai sudah terpakai pengeluaran untung';
-      }
+      document.getElementById('repDayCashIn').textContent = formatRp(paidFromTx + debtPaymentsToday);
       document.getElementById('repTotalPiutang').textContent = formatRp(totalPiutangAll);
       document.getElementById('repTotalDeposit').textContent = formatRp(totalDepositAll);
 
@@ -4041,7 +4000,7 @@
       if (drawerCash !== null) {
         drawerEl.textContent = formatRp(drawerCash);
         drawerMetaEl.textContent = drawerLabel;
-        finalModalEl.textContent = formatRp(drawerCash - safeToTake);
+        finalModalEl.textContent = formatRp(drawerCash - netProfit);
       } else {
         drawerEl.textContent = '-';
         drawerMetaEl.textContent = 'Belum ada Mulai Hari pada tanggal ini';
@@ -4316,13 +4275,6 @@
         `  - Dari Modal/Laci   : ${formatRp(expModal)}`,
         `  - Dari Untung       : ${formatRp(expUntung)}`,
         `KEUNTUNGAN BERSIH     : ${formatRp(netProfit)}`,
-        ...(function() {
-          const pTx = txs.reduce((s, t) => s + (t.paidAmount !== undefined ? Number(t.paidAmount) : (Number(t.grandTotal) || 0)) + (Number(t.debtPaidFromOverpay) || 0), 0);
-          const dPay = (state.debtHistory || []).filter(d => d.type === 'bayar' && !d.fromOverpay && d.date === reportDate).reduce((s, d) => s + (Number(d.amount) || 0), 0);
-          const cIn = pTx + dPay;
-          const safe = Math.max(0, Math.min(netProfit, Math.max(0, Math.max(0, cIn - modal) - expUntung)));
-          return [`Untung Aman Diambil   : ${formatRp(safe)}`];
-        })(),
         ...(function() {
           let dc = null;
           if (state.activeShift && state.activeShift.date === reportDate) {
