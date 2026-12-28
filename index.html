@@ -2508,16 +2508,16 @@
               <span class="summary-value" id="repDayRealizedProfit" style="font-size:1.18rem;font-weight:900;color:var(--green);">Rp 0</span>
             </div>
             <div class="summary-row" style="padding:4px 0 0;border-bottom:none;">
-              <span class="summary-label" style="font-size:0.86rem;color:var(--text-muted);">Modal Belum Kembali (Semua)</span>
+              <span class="summary-label" style="font-size:0.86rem;color:var(--text-muted);">Modal Belum Kembali (s/d Tgl Ini)</span>
               <span class="summary-value" id="repTotalModalUnrecovered" style="font-size:0.9rem;color:var(--amber);">Rp 0</span>
             </div>
           </div>
           <div class="summary-row">
-            <span class="summary-label">Total Piutang Semua Pelanggan</span>
+            <span class="summary-label">Total Piutang (s/d Tgl Ini)</span>
             <span class="summary-value" id="repTotalPiutang" style="color:var(--red);">Rp 0</span>
           </div>
           <div class="summary-row">
-            <span class="summary-label">Total Uang Titipan Pelanggan</span>
+            <span class="summary-label">Total Uang Titipan (s/d Tgl Ini)</span>
             <span class="summary-value" id="repTotalDeposit" style="color:var(--green);">Rp 0</span>
           </div>
           <div class="summary-row" style="margin-top:8px;border-top:1px dashed var(--border);padding-top:12px;">
@@ -3963,10 +3963,12 @@
 
     function computeModalFirstLedger(targetDate) {
       const txMap = {};
-      const allTxs = [...(state.salesHistory || [])].sort((a, b) => {
-        if (a.date !== b.date) return a.date < b.date ? -1 : 1;
-        return (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0);
-      });
+      const allTxs = [...(state.salesHistory || [])]
+        .filter(t => !targetDate || t.date <= targetDate)
+        .sort((a, b) => {
+          if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+          return (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0);
+        });
 
       let modalRecoveredDay = 0;
       let realizedProfitDay = 0;
@@ -4001,7 +4003,7 @@
       });
 
       const payments = (state.debtHistory || [])
-        .filter(d => d.type === 'bayar' && (Number(d.amount) || 0) > 0)
+        .filter(d => d.type === 'bayar' && (Number(d.amount) || 0) > 0 && (!targetDate || d.date <= targetDate))
         .sort((a, b) => {
           if (a.date !== b.date) return a.date < b.date ? -1 : 1;
           return (Number(a.createdAt) || 0) - (Number(b.createdAt) || 0);
@@ -4054,6 +4056,27 @@
       };
     }
 
+    function computeBalancesAsOf(targetDate) {
+      let totalPiutang = 0;
+      let totalDeposit = 0;
+      const futureEntries = (state.debtHistory || []).filter(d => d.date > targetDate);
+      (state.customers || []).forEach(c => {
+        let bal = Number(c.utang) || 0;
+        futureEntries.forEach(d => {
+          if (d.customerId !== c.id) return;
+          const amt = Number(d.amount) || 0;
+          if (d.type === 'tambah' || d.type === 'pakai_titip') {
+            bal -= amt;
+          } else if (d.type === 'bayar') {
+            bal += amt;
+          }
+        });
+        if (bal > 0) totalPiutang += bal;
+        else if (bal < 0) totalDeposit += Math.abs(bal);
+      });
+      return { totalPiutang, totalDeposit };
+    }
+
     function renderDailyReport() {
       const today = getTodayISO();
       document.getElementById('reportDateLabel').textContent = reportDate === today ? 'Hari Ini' : formatDateShort(reportDate);
@@ -4086,8 +4109,9 @@
       const debtPaymentsToday = (state.debtHistory || [])
         .filter(d => d.type === 'bayar' && !d.fromOverpay && d.date === reportDate)
         .reduce((s, d) => s + (Number(d.amount) || 0), 0);
-      const totalPiutangAll = state.customers.reduce((s, c) => s + Math.max(0, Number(c.utang) || 0), 0);
-      const totalDepositAll = state.customers.reduce((s, c) => s + Math.max(0, -(Number(c.utang) || 0)), 0);
+      const balAsOf = computeBalancesAsOf(reportDate);
+      const totalPiutangAll = balAsOf.totalPiutang;
+      const totalDepositAll = balAsOf.totalDeposit;
       const cashInDay = paidFromTx + debtPaymentsToday;
       document.getElementById('repDayCashIn').textContent = formatRp(cashInDay);
       const mf = computeModalFirstLedger(reportDate);

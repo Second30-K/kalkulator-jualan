@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hitung-penjualan-v30';
+const CACHE_NAME = 'hitung-penjualan-v31';
 const ASSETS = [
   './',
   './index.html',
